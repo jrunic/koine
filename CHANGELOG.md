@@ -4,6 +4,16 @@ All notable changes to Koine are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.20.2] — 2026-10-07
+
+### Corrigido — `/kn-17-trata-erro` encerrava em casos do catálogo cuja causa está em aberto
+
+A skill mandava aplicar o remédio de uma entrada do catálogo e parar. Uma
+entrada que declara a causa em aberto e pede medições não é consertada por
+remédio nenhum: agora a skill faz as medições e segue para o relato, levando
+os resultados. Também passa a documentar o limite de 200 caracteres do campo
+`sondagem_shell`, que o serviço já aplicava e a skill não citava.
+
 ## [0.20.1] — 2026-09-30
 
 ### Corrigido — `koine paseo-doctor` errava o diagnóstico de ditado configurado
