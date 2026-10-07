@@ -38,6 +38,9 @@ https://raw.githubusercontent.com/jrunic/koine/main/docs/referencias/erros-conhe
 Leia o texto do erro que travou a sessão contra os sintomas catalogados ali.
 **Casou um sintoma?** Aplique o remédio documentado e pare aqui — não monte
 relato nenhum. Diga ao mentorado, em uma frase, o que era e o que você fez.
+**Exceção:** a entrada que disser que a causa está em aberto e mandar levar
+medições ao relato não se encerra aqui. Faça as medições que ela pede e siga
+para a etapa 2 com os resultados.
 
 **Não casou nenhum sintoma?** Vá para a etapa 2.
 
@@ -55,8 +58,9 @@ resumo em texto simples da etapa 3):
   Codex, OpenCode ou Antigravity).
 - `sistema_operacional` — o sistema operacional desta máquina.
 - `sondagem_shell` — se você tentou rodar algum comando de shell durante o
-  diagnóstico e ele falhou ou funcionou, registre isso aqui numa frase curta;
-  se não tentou nada, deixe de fora.
+  diagnóstico e ele falhou ou funcionou, registre isso aqui numa frase curta
+  (**o serviço recusa campo acima de 200 caracteres**); se não tentou nada,
+  deixe de fora.
 - `erro_cru` — o texto do erro tal como apareceu, sem inventar nem resumir.
   **O serviço recusa campo acima de 4000 caracteres** — se o erro cru for
   maior que isso (stack trace comprido), mantenha só as primeiras ~4000
