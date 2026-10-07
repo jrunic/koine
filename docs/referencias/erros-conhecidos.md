@@ -176,3 +176,84 @@ enxerga o valor atualizado.
 **Remédio:** fechar e reabrir o terminal (ou a sessão), e tentar de novo. Se
 o comando ainda não for reconhecido depois de reabrir, não é este caso — vai
 para o relato.
+
+## Ditado do Paseo no Windows falha com `Could not start audio source` (causa em aberto)
+
+**Sintoma:** no app desktop do Paseo no Windows, clicar no microfone do
+ditado falha com `Could not start audio source`. O log do app mostra só
+`[useDictation] Failed to start dictation [object DOMException]`. Quem mediu
+reproduziu o mesmo erro fora do ditado, em qualquer página https do navegador
+interno do Paseo: `getUserMedia({audio: true})` devolve `NotReadableError:
+Could not start audio source` e `getUserMedia({video: true})` devolve
+`NotReadableError: Could not start video source`. O Microsoft Edge na mesma
+máquina abre microfone e câmera normalmente.
+
+**Causa:** não identificada. O que já foi descartado:
+
+- **Configuração do Koine.** O Koine grava `features.dictation.stt`
+  (provider e modelo do reconhecimento de fala), que o daemon lê. O erro
+  acontece antes, no Chromium, ao abrir o dispositivo, e atinge a câmera
+  também. A forma gravada é a mesma que a documentação do Paseo mostra.
+- **Permissões do Windows.** Acesso ao microfone em Permitir (usuário,
+  máquina e aplicativos de desktop), sem política de privacidade ou de
+  câmera, serviços de áudio em execução, nenhum outro app com o microfone
+  aberto.
+- **Forma de abertura do app.** Fechar o Paseo e abri-lo de novo pelo menu
+  Iniciar manteve o erro.
+- **Flags do Chromium.** `--disable-features=AudioServiceSandbox` e
+  `--disable-features=AudioServiceSandbox,AudioServiceOutOfProcess`, via
+  `PASEO_ELECTRON_FLAGS`, aplicadas e sem efeito.
+
+O Windows nunca registrou uso do microfone pelo Paseo, ou seja, a falha
+ocorre antes de o sistema abrir o dispositivo. Hipóteses que as medições
+abaixo separam: produto de segurança ou política da TI barrando captura
+para este executável; problema do Paseo (Electron) nesta máquina; problema
+do Windows ou do driver que o Edge contorna. Não há relato igual no
+repositório do Paseo.
+
+**Remédio:** não há conserto conhecido. **Este caso não se encerra aqui: faça
+as medições e leve os resultados ao relato**, em vez de parar como nos
+outros casos do catálogo. Faça todas numa passada só e mande tudo junto — cada
+volta com o usuário custa um ciclo.
+
+Só leitura, sem PowerShell. Rode cada comando por `cmd /c "<comando>"`; no Git
+Bash, prefixe com `MSYS_NO_PATHCONV=1`, ou ele reescreve `/s`. Caminho que
+aparecer na saída leva a redação da `/kn-17-trata-erro`.
+
+1. **Versões.** `koine paseo-doctor` e a versão do Paseo que ele informar.
+2. **O que o Windows registrou para o Paseo.**
+   `reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone\NonPackaged" | findstr /i paseo`.
+   Se aparecer uma chave, consulte-a por inteiro (`reg query "<chave inteira>"`)
+   e traga `Value`, `LastUsedTimeStart` e `LastUsedTimeStop`. Repita com
+   `webcam` no lugar de `microphone`. Chave ausente quer dizer que o Windows
+   nunca viu o Paseo pedir o dispositivo.
+3. **Quem executa o Paseo.** `tasklist /v /fi "imagename eq Paseo.exe"`
+   (traga só o campo de usuário e se há mais de um processo). Pergunte ao
+   usuário se o Paseo foi aberto como administrador.
+4. **Produto de segurança.**
+   `wmic /namespace:\\root\SecurityCenter2 path AntiVirusProduct get displayName`.
+   O `wmic` pode não existir no Windows 11 recente; nesse caso pergunte ao
+   usuário que antivírus ou agente de segurança a TI instalou. Pergunte
+   também se o nome de usuário do Windows tem acento ou caractere especial
+   (responda sim ou não; **não** copie o nome).
+5. **Contaminação por teste anterior.** `echo %PASEO_ELECTRON_FLAGS%`. Se
+   houver valor, avise o usuário de que as flags foram tentadas e peça para
+   removê-las e reabrir o Paseo antes de repetir o teste; informe se o erro
+   mudou.
+6. **Outro app Electron.** Peça ao usuário para usar o microfone num app
+   baseado em Electron que ele já tenha (Teams novo, Slack, Discord, VS Code
+   com chamada) e informe se funciona. Funciona: problema específico do
+   Paseo. Falha: problema da máquina.
+7. **A configuração de voz do Paseo.** Do arquivo `config.json` na pasta do
+   Paseo (`%USERPROFILE%\.paseo`, ou a de `PASEO_HOME`), traga **somente** o
+   trecho `features.dictation` e `features.voiceMode`. **Nunca** traga
+   `providers` ou qualquer chave de API.
+
+**Como relatar:** monte o relato pela `/kn-17-trata-erro` com a primeira
+linha de `erro_cru` exatamente `Could not start audio source` — o serviço
+agrupa relatos pela versão do Koine, o cliente e essa primeira linha, e um
+relato que casa entra como comentário na ocorrência já aberta, em vez de
+abrir outra. Coloque os resultados em `config_gerada` (limite de 8000
+caracteres), numerados como acima e com a mensagem de erro de cada comando
+quando ele falhar. Em `sondagem_shell` vai uma frase só: o limite dela é de
+**200 caracteres**.
