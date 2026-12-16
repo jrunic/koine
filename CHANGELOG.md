@@ -4,6 +4,29 @@ All notable changes to Koine are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Não publicado]
+
+### Adicionado — o agente não usa a memória da ferramenta
+
+O `KOINE.md` ganha a seção «Onde gravar o que você aprende»: uma tabela dos
+destinos (arquivo do usuário, arquivo do agente, `ambiente/ambiente.md`,
+`CONTEXTO.md` da pasta, pasta-referências e diário) e a instrução de rodar o
+`/kn-99-encerra-sessao` ao fim da sessão e antes de compactar o contexto. O
+`/kn-99-encerra-sessao` aponta para essa tabela e repassa o aviso de memória da
+ferramenta.
+
+O lançamento do Claude Code desliga a gravação automática de memória, mas só
+onde o projeto não tem memória: a chave do cliente desliga também a leitura, e
+travar onde há memória deixaria o agente sem o que o projeto guardou. Onde há
+memória, o lançamento avisa em uma linha e não trava. O `koine validar` informa
+a memória existente em uma seção que não muda o código de saída. Quem prefere
+manter a memória da ferramenta desliga a trava com `memoria-da-ferramenta: livre`
+no arquivo do usuário.
+
+Documentação nova: um guia de onde o agente grava o que aprende, a explicação do
+motivo, o guia para corrigir instalações que já usam a memória da ferramenta e a
+ADR da decisão.
+
 ## [0.20.2] — 2026-10-07
 
 ### Corrigido — `/kn-17-trata-erro` encerrava em casos do catálogo cuja causa está em aberto

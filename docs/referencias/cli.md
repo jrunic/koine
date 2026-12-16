@@ -116,6 +116,8 @@ O critério de "sem ficha" é o mesmo que o launch usa para decidir se auto-guia
 
 Sai `0` quando não há nada a corrigir e `1` quando há — serve de gate em script.
 
+Quando o projeto da pasta tem memória guardada pelo Claude Code, o relatório termina com uma seção `Memória da ferramenta:` (a raiz do projeto, o diretório da memória e a data de cada arquivo). A seção é **informativa**: não conta como achado e **não muda o código de saída**. Quem desligou a trava (`memoria-da-ferramenta: livre`) não a recebe. O guia [Corrigir uma instalação que usa a memória da ferramenta](../guias/corrigir-instalacao-com-memoria-da-ferramenta.md) diz como migrar o conteúdo.
+
 Com `--corrigir`, os arquivos **reparáveis** são normalizados no disco: o valor ganha aspas, o original vai para `<arquivo>.bak` e o resto do arquivo fica byte a byte igual. Os **inválidos** e os **sem ficha** nunca são reescritos: o Koine só mexe no que sabe consertar, e continua saindo `1` enquanto sobrar algum. Escolher o escopo de uma pasta é decisão do usuário e não se chuta — a saída ali é abrir sessão na pasta e deixar o Hermes repor a ficha preservando o conteúdo.
 
 Os arquivos de configuração que o launch carrega (`CONTEXTO.md` da pasta, escopo, domínio) já são normalizados sozinhos ao abrir a sessão. A pasta-referências fica de fora do automático de propósito: reescrever a sua base de conhecimento é coisa que o Koine só faz quando você pede.
@@ -337,3 +339,10 @@ Harnesses suportados:
 ```
 
 XDG vars (`XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME`) são respeitadas em todos os SOs (inclusive macOS e Windows). Ver ADR [`20260621-estrutura-config-koine.md`](../decisoes/20260621-estrutura-config-koine.md).
+
+### Campos opcionais do arquivo do usuário
+
+O arquivo do usuário (`~/.config/koine/<nome>.md`) aceita, no bloco do topo:
+
+- `agente-default:` — o agente que abre quando nem o comando nem a pasta dizem qual (grava-se com `koine definir-agente --default`).
+- `memoria-da-ferramenta: livre` — desliga a trava que impede o Claude Code de gravar memória própria. Sem o campo, ou com outro valor, a trava vale onde o projeto não tem memória. Ver [Por que o agente não usa a memória da ferramenta](../explicacoes/por-que-o-agente-nao-usa-a-memoria-da-ferramenta.md).

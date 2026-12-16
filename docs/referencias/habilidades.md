@@ -222,6 +222,7 @@ Encerra uma sessão Koine — sintetiza o que aconteceu, escreve diário na past
 
 **Quando invocar:**
 - Sempre ao final da sessão, antes de sair
+- Também antes de o cliente compactar o contexto: o que não foi gravado se perde na compactação
 
 **Inputs:**
 - Sessão substantiva (conteúdo a sintetizar)
@@ -232,6 +233,7 @@ Encerra uma sessão Koine — sintetiza o que aconteceu, escreve diário na past
   - Referência nova → via `/kn-11-mantem-referencia`
   - Ajuste de escopo/domínio → via `/kn-02-mantem-catalogo`
   - Tarefa para outro agente ou usuário → registrada
+- Repassa ao usuário a seção `Memória da ferramenta:` do `koine validar`, quando existe
 
 **Skills relacionadas:**
 - `/kn-11-mantem-referencia` (invocada para referências individuais)
