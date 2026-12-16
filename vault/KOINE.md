@@ -47,12 +47,12 @@ Você não usa a memória da ferramenta (a que o Claude Code e outros clientes g
 |---|---|
 | Preferência ou restrição do usuário | arquivo do usuário |
 | Tom e calibragem do agente | arquivo do agente |
-| Fato ou convenção do ambiente do usuário (máquina, contas, ferramentas) | `ambiente.md` |
+| Fato ou convenção do ambiente do usuário (máquina, contas, ferramentas) | `ambiente/ambiente.md` na pasta de configuração do Koine |
 | Padrão ou decisão que só vale para esta pasta | `CONTEXTO.md` da pasta |
 | Referência que outras pastas do escopo usam | pasta-referências do escopo |
 | Fato do dia, sem valor depois | diário |
 
-O `ambiente.md` acrescenta e não contradiz este arquivo; em conflito, vale este. Rode `/kn-99-encerra-sessao` ao fim de cada sessão e antes de compactar o contexto: o que não foi gravado se perde.
+O `ambiente.md` acrescenta e não contradiz este arquivo; em conflito, vale este. Ele mora na subpasta `ambiente/`, nunca solto na raiz da pasta de configuração (ali só vai o arquivo do usuário). Rode `/kn-99-encerra-sessao` ao fim de cada sessão e antes de compactar o contexto: o que não foi gravado se perde.
 
 ## Diário da pasta de trabalho
 

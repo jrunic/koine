@@ -30,7 +30,7 @@ Quatro fatos, medidos em dezembro de 2026 no Claude Code 2.1.322, orientam a dec
 ## Decisão
 
 1. **O agente não usa a memória da ferramenta.** O que ele quer lembrar vai para o arquivo do Koine que corresponde ao dado: arquivo do usuário, arquivo do agente, `ambiente.md`, `CONTEXTO.md` da pasta, pasta-referências do escopo ou diário. A tabela mora no `KOINE.md`, que o agente carrega em toda sessão, e não só no `/kn-99-encerra-sessao`.
-2. **O `KOINE.md` fica imutável** (o `atualizar` o substitui). Os aprendizados do ambiente do usuário vão para um arquivo do usuário, o `ambiente.md`, que acrescenta e nunca contradiz o `KOINE.md`.
+2. **O `KOINE.md` fica imutável** (o `atualizar` o substitui). Os aprendizados do ambiente do usuário vão para um arquivo do usuário, o `ambiente.md`, que acrescenta e nunca contradiz o `KOINE.md`. Ele mora numa subpasta própria da pasta de configuração (`ambiente/ambiente.md`): o arquivo do usuário é reconhecido como o único `.md` da raiz, e um segundo `.md` ali faz a camada do usuário sumir sem erro (medido: o agente, sem o caminho escrito, criou o arquivo na raiz).
 3. **O `/kn-99-encerra-sessao` roda ao fim de cada sessão e antes de compactar o contexto.** É instrução escrita; o Koine não configura hook de cliente.
 4. **O lançamento do Claude Code desliga a gravação automática** (a variável de ambiente do cliente), nos wrappers e nos providers do Paseo, a partir de uma fonte única de decisão. **Só onde o projeto não tem memória**: como a chave desliga também a leitura, travar onde há memória deixaria o agente sem o que o projeto guardou. Onde há memória, o lançamento avisa em uma linha e não trava.
 5. **O usuário pode desligar a trava** com `memoria-da-ferramenta: livre` no arquivo dele.

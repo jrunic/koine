@@ -22,7 +22,7 @@ Para o motivo da regra, veja [Por que o agente não usa a memória da ferramenta
 |---|---|---|
 | Uma preferência sua | o arquivo do usuário | "prefere resposta curta, sem lista" |
 | Como ele deve se comportar | o arquivo do agente | "não explica o óbvio" |
-| Um fato do seu ambiente | `ambiente.md` | "esta máquina usa Python 3.11" |
+| Um fato do seu ambiente | `ambiente/ambiente.md`, na pasta de configuração do Koine | "esta máquina usa Python 3.11" |
 | Algo que só vale para a pasta | o `CONTEXTO.md` da pasta | "laudo sai sempre em PDF" |
 | Algo que outras pastas do escopo usam | a pasta-referências do escopo | "o fornecedor X e as condições dele" |
 | Algo que só importa hoje | o diário da sessão | "decidimos adiar o orçamento" |

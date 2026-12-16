@@ -42,7 +42,7 @@ Para cada fato, o agente mostra o que vai gravar e onde. **Você aprova antes de
 |---|---|
 | Arquivo do usuário | `/kn-02-mantem-catalogo`, Fluxo 1 |
 | Arquivo do agente | editar `~/.config/koine/agentes/<nome>.md` **por acréscimo**, mostrando a diferença |
-| `ambiente.md` | por acréscimo |
+| `ambiente/ambiente.md` (pasta de configuração do Koine) | por acréscimo; nunca solto na raiz da pasta de configuração |
 | `CONTEXTO.md` da pasta | por acréscimo; depois, `koine validar <pasta>` para confirmar que a ficha continua lá |
 | Pasta-referências | `/kn-11-mantem-referencia` |
 | Diário | no diário da sessão |
