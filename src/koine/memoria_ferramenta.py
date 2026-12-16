@@ -123,3 +123,38 @@ def detectar(pasta: str) -> Memoria:
     mesmo lançamento e não podem divergir."""
     diretorio = diretorio_da_memoria(pasta)
     return Memoria(raiz_do_projeto(pasta), diretorio, _arquivos_que_contam(diretorio))
+
+
+def livre(usuario_path: str) -> bool:
+    """O usuário desligou a trava (`memoria-da-ferramenta: livre` no arquivo
+    dele). Valor ausente, desconhecido ou arquivo ilegível: trava ligada — o
+    padrão do Koine vale quando a configuração não diz o contrário."""
+    if not usuario_path or not os.path.exists(usuario_path):
+        return False
+    try:
+        fm, _ = frontmatter.ler_arquivo(usuario_path)
+    except Exception:
+        return False
+    return str(fm.get(CAMPO) or "").strip().lower() == LIVRE
+
+
+@dataclass(frozen=True)
+class Decisao:
+    travar: bool
+    avisar: bool
+    memoria: "Memoria | None"
+
+
+def avaliar(pasta: str, usuario_path: str) -> Decisao:
+    """A única pergunta que o adapter (trava), o `cli` (aviso) e o `validar`
+    fazem. Três respostas: livre (nada), memória existente (avisa, não trava —
+    a chave desliga também a leitura, e travar cegaria o agente ao que o
+    projeto guardou) e sem memória (trava)."""
+    if livre(usuario_path):
+        return Decisao(False, False, None)
+    if not pasta:
+        return Decisao(True, False, None)
+    m = detectar(pasta)
+    if m.existe:
+        return Decisao(False, True, m)
+    return Decisao(True, False, m)

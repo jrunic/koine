@@ -158,3 +158,57 @@ def test_a_deteccao_e_memoizada_por_pasta(tmp_path, monkeypatch):
     # O aviso do lançamento e a trava consultam no mesmo processo e não podem
     # divergir: a segunda consulta devolve o MESMO resultado.
     assert mf.detectar(pasta) is primeira
+
+
+def _usuario(tmp_path, texto):
+    p = tmp_path / "usuario.md"
+    p.write_text(texto, encoding="utf-8")
+    return str(p)
+
+
+def test_sem_memoria_e_sem_opt_out_trava_e_nao_avisa(tmp_path, monkeypatch):
+    _base(monkeypatch, tmp_path)
+    pasta = tmp_path / "trab"
+    pasta.mkdir()
+    d = mf.avaliar(str(pasta), "")
+    assert (d.travar, d.avisar) == (True, False)
+
+
+def test_com_memoria_nao_trava_e_avisa(tmp_path, monkeypatch):
+    pasta = _plantar(monkeypatch, tmp_path, {"a.md": "x"})
+    d = mf.avaliar(pasta, "")
+    assert (d.travar, d.avisar) == (False, True)
+    assert d.memoria.existe is True
+
+
+def test_usuario_com_a_trava_desligada_nao_trava_e_nao_avisa(tmp_path, monkeypatch):
+    # Escolha 1B: o usuário desliga a trava por configuração dele.
+    pasta = _plantar(monkeypatch, tmp_path, {"a.md": "x"})
+    usuario = _usuario(tmp_path, "---\ntype: usuario\nmemoria-da-ferramenta: livre\n---\n\n# U\n")
+    d = mf.avaliar(pasta, usuario)
+    assert (d.travar, d.avisar) == (False, False)
+
+
+def test_valor_desconhecido_no_campo_nao_desliga_a_trava(tmp_path, monkeypatch):
+    _base(monkeypatch, tmp_path)
+    pasta = tmp_path / "trab"
+    pasta.mkdir()
+    usuario = _usuario(tmp_path, "---\ntype: usuario\nmemoria-da-ferramenta: talvez\n---\n\n# U\n")
+    assert mf.avaliar(str(pasta), usuario).travar is True
+
+
+def test_arquivo_de_usuario_sem_frontmatter_ou_ausente_nao_quebra(tmp_path, monkeypatch):
+    _base(monkeypatch, tmp_path)
+    pasta = tmp_path / "trab"
+    pasta.mkdir()
+    sem_fm = _usuario(tmp_path, "# só texto\n")
+    assert mf.avaliar(str(pasta), sem_fm).travar is True
+    assert mf.avaliar(str(pasta), str(tmp_path / "nao-existe.md")).travar is True
+
+
+def test_sem_pasta_trava_sem_detectar(tmp_path, monkeypatch):
+    # `ContextoMontado` montado à mão (teste, chamador futuro) não tem pasta; a
+    # detecção a partir de "" olharia o diretório corrente, que não é do usuário.
+    _base(monkeypatch, tmp_path)
+    d = mf.avaliar("", "")
+    assert (d.travar, d.avisar, d.memoria) == (True, False, None)
