@@ -31,8 +31,11 @@ def test_a_tabela_de_destinos_tem_os_seis_destinos_do_produto():
     secao = _secao_de_destinos()
     linhas = [l for l in secao.splitlines() if l.startswith("|")]
     destinos = [l.split("|")[2].strip() for l in linhas[2:]]
-    assert destinos == ["arquivo do usuário", "arquivo do agente",
-                        "`ambiente/ambiente.md` na pasta de configuração do Koine",
+    # Cada destino diz ONDE mora: medido na prova viva de 16/12/2026, "arquivo do
+    # agente" sem caminho fez o agente gravar a calibragem no `CONTEXTO.md`.
+    assert destinos == ["arquivo do usuário (`~/.config/koine/<nome>.md`)",
+                        "arquivo do agente (`~/.config/koine/agentes/<nome>.md`)",
+                        "`~/.config/koine/ambiente/ambiente.md`",
                         "`CONTEXTO.md` da pasta", "pasta-referências do escopo",
                         "diário"]
 
@@ -45,6 +48,7 @@ def test_o_ambiente_diz_onde_mora_e_nunca_na_raiz_da_configuracao():
     # estar escrito onde o agente lê.
     secao = _secao_de_destinos()
     assert "ambiente/ambiente.md" in secao
+    assert "~/.config/koine/ambiente.md" not in secao
 
 
 def test_a_instrucao_de_fechamento_cobre_o_fim_da_sessao_e_a_compactacao():

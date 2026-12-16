@@ -45,9 +45,9 @@ Você não usa a memória da ferramenta (a que o Claude Code e outros clientes g
 
 | O que é | Onde vai |
 |---|---|
-| Preferência ou restrição do usuário | arquivo do usuário |
-| Tom e calibragem do agente | arquivo do agente |
-| Fato ou convenção do ambiente do usuário (máquina, contas, ferramentas) | `ambiente/ambiente.md` na pasta de configuração do Koine |
+| Preferência ou restrição do usuário | arquivo do usuário (`~/.config/koine/<nome>.md`) |
+| Tom e calibragem do agente | arquivo do agente (`~/.config/koine/agentes/<nome>.md`) |
+| Fato ou convenção do ambiente do usuário (máquina, contas, ferramentas) | `~/.config/koine/ambiente/ambiente.md` |
 | Padrão ou decisão que só vale para esta pasta | `CONTEXTO.md` da pasta |
 | Referência que outras pastas do escopo usam | pasta-referências do escopo |
 | Fato do dia, sem valor depois | diário |
