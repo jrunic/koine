@@ -156,3 +156,24 @@ def test_esta_rodando_decodifica_a_saida_sem_levantar(monkeypatch):
     monkeypatch.setattr(paw.subprocess, "run", falso)
     assert paw.esta_rodando() is True
     assert visto.get("errors") == "replace"
+
+
+def test_abrir_nao_segura_pipes_que_o_app_herda(monkeypatch):
+    # Medido na bancada em 16/12/2026 (faulthandler no `koine instalar`): com
+    # `capture_output=True` o app GUI aberto por `start /B` herda os pipes do
+    # processo chamador e os segura até fechar; o `communicate` (inclusive o
+    # que o `run` refaz depois do timeout) fica pendurado, e o instalador
+    # inteiro para no onboarding. Sem captura (DEVNULL) não há pipe para segurar.
+    monkeypatch.setattr(paw.sys, "platform", "win32")
+    monkeypatch.setattr(paw, "_resolver_app", lambda: r"C:\Paseo\Paseo.exe")
+    visto = {}
+
+    def falso(*a, **k):
+        visto.update(k)
+        return subprocess.CompletedProcess(a, 0)
+    monkeypatch.setattr(paw.subprocess, "run", falso)
+    assert paw.abrir() is True
+    assert not visto.get("capture_output")
+    assert visto.get("stdout") is subprocess.DEVNULL
+    assert visto.get("stderr") is subprocess.DEVNULL
+    assert visto.get("stdin") is subprocess.DEVNULL

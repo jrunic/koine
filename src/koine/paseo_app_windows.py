@@ -107,8 +107,11 @@ def abrir() -> bool:
     if exe is None:
         return False
     try:
+        # Sem captura: o app GUI herda os pipes e os segura até fechar, e o
+        # `communicate` do `run` fica pendurado (medido em 16/12/2026).
         r = subprocess.run(["cmd", "/c", "start", "/B", "", exe],
-                           capture_output=True, timeout=10)
+                           stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=10)
     except (subprocess.TimeoutExpired, OSError):
         return False
     return r.returncode == 0
