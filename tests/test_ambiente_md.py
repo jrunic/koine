@@ -55,3 +55,44 @@ def test_dois_arquivos_de_usuario_continuam_ambiguos(tmp_path):
     cfg = _cfg(tmp_path, "ana.md", "bia.md")
     assert agente.usuario_path(cfg) == ""
     assert contexto._achar_usuario_opcional(cfg) == ""
+
+
+def _resolver_com(tmp_path, monkeypatch, com_ambiente, modo="valida"):
+    from tests.test_paseo_canal import _preparar_pasta_valida
+    trab = _preparar_pasta_valida(tmp_path, monkeypatch)
+    cfg = os.path.join(os.environ["HOME"], ".config", "koine")
+    if com_ambiente:
+        os.makedirs(os.path.join(cfg, "ambiente"))
+        with open(os.path.join(cfg, "ambiente", "ambiente.md"), "w", encoding="utf-8") as f:
+            f.write("---\ntype: ambiente\n---\n\nPython 3.11.\n")
+    if modo == "sem_contexto":
+        return contexto.resolver("", str(trab), sem_contexto=True), cfg
+    if modo == "bootstrap":
+        (trab / "CONTEXTO.md").write_text("---\nbootstrap: true\n---\n\n# B\n", encoding="utf-8")
+    return contexto.resolver("", str(trab)), cfg
+
+
+@pytest.mark.parametrize("modo", ["valida", "sem_contexto", "bootstrap"])
+def test_resolver_preenche_ambiente_path_em_todos_os_ramos(modo, tmp_path, monkeypatch):
+    # A camada é do usuário e vale em todo ramo que carrega o arquivo do usuário.
+    cm, cfg = _resolver_com(tmp_path, monkeypatch, True, modo)
+    assert cm.ambiente_path == os.path.join(cfg, "ambiente", "ambiente.md")
+
+
+@pytest.mark.parametrize("modo", ["valida", "sem_contexto", "bootstrap"])
+def test_resolver_deixa_ambiente_path_vazio_sem_o_arquivo(modo, tmp_path, monkeypatch):
+    cm, _ = _resolver_com(tmp_path, monkeypatch, False, modo)
+    assert cm.ambiente_path == ""
+
+
+def test_resolver_nao_confunde_ambiente_na_raiz_com_o_da_subpasta(tmp_path, monkeypatch):
+    # Um `ambiente.md` solto na raiz NÃO é a camada de ambiente (o lugar é a
+    # subpasta), e também não derruba o arquivo do usuário.
+    from tests.test_paseo_canal import _preparar_pasta_valida
+    trab = _preparar_pasta_valida(tmp_path, monkeypatch)
+    cfg = os.path.join(os.environ["HOME"], ".config", "koine")
+    with open(os.path.join(cfg, "ambiente.md"), "w", encoding="utf-8") as f:
+        f.write("---\ntype: ambiente\n---\n\nsolto\n")
+    cm = contexto.resolver("", str(trab))
+    assert cm.ambiente_path == ""
+    assert cm.usuario_path == os.path.join(cfg, "teste.md")

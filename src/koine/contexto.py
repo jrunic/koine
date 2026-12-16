@@ -65,6 +65,9 @@ class ContextoMontado:
     # pasta de trabalho absoluta — preenchida por cli._montar_cm; adapters com
     # bundle externo (copilot, opencode) derivam slot e alvo de symlink dela.
     pasta_abs: str = ""
+    # Camada de ambiente do usuário: `<config>/ambiente/ambiente.md`, quando existe.
+    # Acrescenta ao KOINE.md e nunca o contradiz. Vazio = camada vazia, sem erro.
+    ambiente_path: str = ""
 
 
 def _achar_usuario(cfg: str) -> str:
@@ -77,6 +80,11 @@ def _achar_usuario(cfg: str) -> str:
 def _achar_usuario_opcional(cfg: str) -> str:
     mds = paths.md_de_usuario(cfg)
     return os.path.join(cfg, mds[0]) if len(mds) == 1 else ""
+
+
+def _achar_ambiente(cfg: str) -> str:
+    p = os.path.join(cfg, "ambiente", "ambiente.md")
+    return p if os.path.isfile(p) else ""
 
 
 def _achar_agente(cfg: str, data: str, agente: str) -> str:
@@ -124,6 +132,7 @@ def resolver(agente: str, pasta: str, sem_contexto: bool = False,
         return ContextoMontado(
             bootstrap=True,
             usuario_path=_achar_usuario_opcional(cfg),
+            ambiente_path=_achar_ambiente(cfg),
             koine_path=os.path.join(data, "KOINE.md"),
             agente_path=os.path.join(data, "agentes", "hermes.md"),
             instrucao_path=_bootstrap.instrucao_pasta_fora_do_koine(data),
@@ -134,6 +143,7 @@ def resolver(agente: str, pasta: str, sem_contexto: bool = False,
         return ContextoMontado(
             bootstrap=True,
             usuario_path=_achar_usuario_opcional(cfg),
+            ambiente_path=_achar_ambiente(cfg),
             koine_path=os.path.join(data, "KOINE.md"),
             agente_path=os.path.join(data, "agentes", "hermes.md"),
             contexto_path=ctx_path,
@@ -146,6 +156,7 @@ def resolver(agente: str, pasta: str, sem_contexto: bool = False,
         return ContextoMontado(
             bootstrap=True,
             usuario_path=_achar_usuario_opcional(cfg),
+            ambiente_path=_achar_ambiente(cfg),
             koine_path=os.path.join(data, "KOINE.md"),
             agente_path=os.path.join(data, "agentes", "hermes.md"),
             contexto_path=ctx_path,
@@ -163,6 +174,7 @@ def resolver(agente: str, pasta: str, sem_contexto: bool = False,
         return ContextoMontado(
             bootstrap=True,
             usuario_path=_achar_usuario_opcional(cfg),
+            ambiente_path=_achar_ambiente(cfg),
             koine_path=os.path.join(data, "KOINE.md"),
             agente_path=os.path.join(data, "agentes", "hermes.md"),
             contexto_path=ctx_path,
@@ -194,6 +206,7 @@ def resolver(agente: str, pasta: str, sem_contexto: bool = False,
         return ContextoMontado(
             bootstrap=True,
             usuario_path=_achar_usuario_opcional(cfg),
+            ambiente_path=_achar_ambiente(cfg),
             koine_path=os.path.join(data, "KOINE.md"),
             agente_path=os.path.join(data, "agentes", "hermes.md"),
             contexto_path=ctx_path,
@@ -205,6 +218,7 @@ def resolver(agente: str, pasta: str, sem_contexto: bool = False,
 
     return ContextoMontado(
         usuario_path=_achar_usuario(cfg),
+        ambiente_path=_achar_ambiente(cfg),
         koine_path=os.path.join(data, "KOINE.md"),
         agente_path=agente_path,
         escopo_path=esc_path,
