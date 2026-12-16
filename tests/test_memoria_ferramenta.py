@@ -44,3 +44,63 @@ def test_pasta_aberta_por_symlink_usa_o_caminho_real(tmp_path):
     atalho = tmp_path / "atalho"
     os.symlink(real, atalho)
     assert mf.raiz_do_projeto(str(atalho)) == os.path.realpath(str(real))
+
+
+import json
+
+
+def _base(monkeypatch, tmp_path):
+    base = tmp_path / "cliente"
+    base.mkdir(exist_ok=True)
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(base))
+    return base
+
+
+def test_o_diretorio_padrao_fica_sob_projects_da_base(tmp_path, monkeypatch):
+    base = _base(monkeypatch, tmp_path)
+    pasta = tmp_path / "trab"
+    pasta.mkdir()
+    esperado = base / "projects" / mf.chave_do_projeto(os.path.realpath(str(pasta))) / "memory"
+    assert mf.diretorio_da_memoria(str(pasta)) == str(esperado)
+
+
+def test_subpasta_de_repositorio_usa_o_diretorio_da_raiz(tmp_path, monkeypatch):
+    base = _base(monkeypatch, tmp_path)
+    (tmp_path / ".git").mkdir()
+    sub = tmp_path / "x" / "y"
+    sub.mkdir(parents=True)
+    esperado = base / "projects" / mf.chave_do_projeto(os.path.realpath(str(tmp_path))) / "memory"
+    assert mf.diretorio_da_memoria(str(sub)) == str(esperado)
+
+
+def test_o_diretorio_configurado_pelo_usuario_substitui_o_caminho_inteiro(tmp_path, monkeypatch):
+    # Medido em 16/12/2026: os arquivos caem DIRETO no diretório configurado,
+    # sem subpasta de projeto.
+    base = _base(monkeypatch, tmp_path)
+    alvo = tmp_path / "minha-memoria"
+    (base / "settings.json").write_text(
+        json.dumps({"autoMemoryDirectory": str(alvo)}), encoding="utf-8")
+    pasta = tmp_path / "trab"
+    pasta.mkdir()
+    assert mf.diretorio_da_memoria(str(pasta)) == str(alvo)
+
+
+def test_diretorio_configurado_relativo_ou_invalido_e_ignorado(tmp_path, monkeypatch):
+    base = _base(monkeypatch, tmp_path)
+    pasta = tmp_path / "trab"
+    pasta.mkdir()
+    padrao = str(base / "projects" / mf.chave_do_projeto(os.path.realpath(str(pasta))) / "memory")
+    for valor in ("relativo/x", "", 7, None):
+        (base / "settings.json").write_text(
+            json.dumps({"autoMemoryDirectory": valor}), encoding="utf-8")
+        assert mf.diretorio_da_memoria(str(pasta)) == padrao
+    (base / "settings.json").write_text("{ não é json", encoding="utf-8")
+    assert mf.diretorio_da_memoria(str(pasta)) == padrao
+
+
+def test_o_nome_do_projeto_pode_ser_trocado_pela_variavel_do_cliente(tmp_path, monkeypatch):
+    base = _base(monkeypatch, tmp_path)
+    monkeypatch.setenv("CLAUDE_CODE_PROJECT_DIR_NAME", "nome-fixo")
+    pasta = tmp_path / "trab"
+    pasta.mkdir()
+    assert mf.diretorio_da_memoria(str(pasta)) == str(base / "projects" / "nome-fixo" / "memory")

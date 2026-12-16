@@ -123,3 +123,11 @@ def _limpa_cache_de_shell():
     shell.limpar_cache()
     yield
     shell.limpar_cache()
+
+
+@pytest.fixture(autouse=True)
+def _isola_config_do_cliente(monkeypatch, tmp_path_factory):
+    # A detecção de memória lê a configuração do Claude Code do usuário. Sem
+    # isolar, o settings.json REAL de quem roda a suíte mudaria o resultado.
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path_factory.mktemp("claude-config")))
+    monkeypatch.delenv("CLAUDE_CODE_PROJECT_DIR_NAME", raising=False)
