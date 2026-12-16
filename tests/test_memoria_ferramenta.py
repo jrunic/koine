@@ -212,3 +212,12 @@ def test_sem_pasta_trava_sem_detectar(tmp_path, monkeypatch):
     _base(monkeypatch, tmp_path)
     d = mf.avaliar("", "")
     assert (d.travar, d.avisar, d.memoria) == (True, False, None)
+
+
+def test_a_chave_conta_unidades_utf16_como_o_cliente():
+    # Medido no Windows em 16/12/2026 com o cliente real: letra acentuada e CJK
+    # viram um hífen cada, mas um emoji (fora do plano básico do Unicode, par
+    # substituto em UTF-16) vira DOIS. A regra do cliente é por unidade UTF-16.
+    assert mf.chave_do_projeto("/x/ação") == "-x-a--o"
+    assert mf.chave_do_projeto("/x/中文") == "-x---"
+    assert mf.chave_do_projeto("/x/\U0001F600") == "-x---"

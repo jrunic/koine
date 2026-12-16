@@ -27,7 +27,10 @@ INDICE = "MEMORY.md"
 def chave_do_projeto(caminho: str) -> str:
     """Nome do diretório do projeto sob `projects/`: todo caractere fora de
     [A-Za-z0-9] vira hífen (medido em 16/12/2026, Claude Code 2.1.322)."""
-    return re.sub(r"[^A-Za-z0-9]", "-", caminho)
+    # Por unidade UTF-16, como o cliente (JavaScript): caractere fora do plano
+    # básico (emoji) ocupa duas unidades e vira dois hífens (medido no Windows).
+    return re.sub(r"[^A-Za-z0-9]",
+                  lambda m: "--" if ord(m.group()) > 0xFFFF else "-", caminho)
 
 
 def raiz_do_projeto(pasta: str) -> str:
