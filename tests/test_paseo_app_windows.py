@@ -130,3 +130,29 @@ def test_abrir_false_quando_app_nao_encontrado(monkeypatch):
 def test_abrir_false_fora_do_windows(monkeypatch):
     monkeypatch.setattr(paw.sys, "platform", "darwin")
     assert paw.abrir() is False
+
+
+def test_esta_rodando_false_quando_a_saida_nao_decodifica(monkeypatch):
+    # Medido na bancada em 16/12/2026: com o Python em modo UTF-8
+    # (`PYTHONUTF8=1`), a saída do `tasklist` (página de código OEM) não
+    # decodifica; o `subprocess.run` deixa `stdout` como `None` e o `in`
+    # derrubava o `koine instalar` inteiro com `TypeError`.
+    monkeypatch.setattr(paw.sys, "platform", "win32")
+    monkeypatch.setattr(
+        paw.subprocess, "run",
+        lambda *a, **k: subprocess.CompletedProcess(a, 0, stdout=None))
+    assert paw.esta_rodando() is False
+
+
+def test_esta_rodando_decodifica_a_saida_sem_levantar(monkeypatch):
+    # O segundo lado do mesmo defeito: `errors="replace"` é o que impede a
+    # exceção no leitor do `subprocess` quando há um byte fora do codec.
+    monkeypatch.setattr(paw.sys, "platform", "win32")
+    visto = {}
+
+    def falso(*a, **k):
+        visto.update(k)
+        return subprocess.CompletedProcess(a, 0, stdout='"Paseo.exe","1"\n')
+    monkeypatch.setattr(paw.subprocess, "run", falso)
+    assert paw.esta_rodando() is True
+    assert visto.get("errors") == "replace"

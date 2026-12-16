@@ -40,10 +40,12 @@ def esta_rodando() -> bool:
     try:
         r = subprocess.run(
             ["tasklist", "/FI", f"IMAGENAME eq {APP_EXE}"],
-            capture_output=True, text=True, timeout=10)
+            capture_output=True, text=True, errors="replace", timeout=10)
     except (subprocess.TimeoutExpired, OSError):
         return False
-    return r.returncode == 0 and APP_EXE in r.stdout
+    # `stdout` pode voltar None quando o leitor do subprocess não decodifica
+    # (Python em modo UTF-8 contra a saída em página OEM do tasklist).
+    return r.returncode == 0 and APP_EXE in (r.stdout or "")
 
 
 def encerrar(*, tentativas: int = 20, intervalo: float = 0.5) -> bool:
