@@ -131,3 +131,5 @@ def _isola_config_do_cliente(monkeypatch, tmp_path_factory):
     # isolar, o settings.json REAL de quem roda a suíte mudaria o resultado.
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path_factory.mktemp("claude-config")))
     monkeypatch.delenv("CLAUDE_CODE_PROJECT_DIR_NAME", raising=False)
+    from koine import memoria_ferramenta
+    memoria_ferramenta.detectar.cache_clear()

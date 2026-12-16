@@ -104,3 +104,57 @@ def test_o_nome_do_projeto_pode_ser_trocado_pela_variavel_do_cliente(tmp_path, m
     pasta = tmp_path / "trab"
     pasta.mkdir()
     assert mf.diretorio_da_memoria(str(pasta)) == str(base / "projects" / "nome-fixo" / "memory")
+
+
+def _plantar(monkeypatch, tmp_path, arquivos):
+    """Planta `arquivos` ({nome: conteúdo}) no diretório de memória de `trab`."""
+    _base(monkeypatch, tmp_path)
+    pasta = tmp_path / "trab"
+    pasta.mkdir(exist_ok=True)
+    diretorio = mf.diretorio_da_memoria(str(pasta))
+    os.makedirs(diretorio, exist_ok=True)
+    for nome, texto in arquivos.items():
+        with open(os.path.join(diretorio, nome), "w", encoding="utf-8") as f:
+            f.write(texto)
+    mf.detectar.cache_clear()
+    return str(pasta)
+
+
+def test_diretorio_ausente_nao_tem_memoria(tmp_path, monkeypatch):
+    _base(monkeypatch, tmp_path)
+    pasta = tmp_path / "trab"
+    pasta.mkdir()
+    assert mf.detectar(str(pasta)).existe is False
+
+
+def test_diretorio_vazio_ou_so_com_indice_vazio_nao_tem_memoria(tmp_path, monkeypatch):
+    pasta = _plantar(monkeypatch, tmp_path, {})
+    assert mf.detectar(pasta).existe is False
+    pasta = _plantar(monkeypatch, tmp_path, {"MEMORY.md": "  \n"})
+    assert mf.detectar(pasta).existe is False
+
+
+def test_um_arquivo_de_topico_e_memoria(tmp_path, monkeypatch):
+    pasta = _plantar(monkeypatch, tmp_path, {"codinome.md": "O codinome é ARARA-77."})
+    m = mf.detectar(pasta)
+    assert m.existe is True
+    assert [n for n, _ in m.arquivos] == ["codinome.md"]
+
+
+def test_indice_com_conteudo_conta_mesmo_sem_topicos(tmp_path, monkeypatch):
+    pasta = _plantar(monkeypatch, tmp_path, {"MEMORY.md": "- [x](x.md) — algo\n"})
+    assert mf.detectar(pasta).existe is True
+
+
+def test_so_arquivos_markdown_contam(tmp_path, monkeypatch):
+    pasta = _plantar(monkeypatch, tmp_path, {"anotacao.txt": "x"})
+    assert mf.detectar(pasta).existe is False
+
+
+def test_a_deteccao_e_memoizada_por_pasta(tmp_path, monkeypatch):
+    pasta = _plantar(monkeypatch, tmp_path, {"a.md": "x"})
+    primeira = mf.detectar(pasta)
+    os.remove(os.path.join(mf.diretorio_da_memoria(pasta), "a.md"))
+    # O aviso do lançamento e a trava consultam no mesmo processo e não podem
+    # divergir: a segunda consulta devolve o MESMO resultado.
+    assert mf.detectar(pasta) is primeira

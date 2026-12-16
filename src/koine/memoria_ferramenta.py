@@ -79,3 +79,47 @@ def diretorio_da_memoria(pasta: str) -> str:
     nome = os.environ.get("CLAUDE_CODE_PROJECT_DIR_NAME") or chave_do_projeto(
         raiz_do_projeto(pasta))
     return os.path.join(base, "projects", nome, "memory")
+
+
+@dataclass(frozen=True)
+class Memoria:
+    raiz_do_projeto: str
+    diretorio: str
+    arquivos: tuple  # ((nome, instante de modificação), ...) do que conta como memória
+
+    @property
+    def existe(self) -> bool:
+        return bool(self.arquivos)
+
+
+def _arquivos_que_contam(diretorio: str) -> tuple:
+    """Todo `.md` do diretório conta; o índice só conta se tiver conteúdo
+    (diretório ausente, vazio ou com o índice vazio é "sem memória" — é o estado
+    em que o guia de correção deixa o projeto)."""
+    try:
+        nomes = sorted(os.listdir(diretorio))
+    except OSError:
+        return ()
+    achados = []
+    for nome in nomes:
+        caminho = os.path.join(diretorio, nome)
+        if not nome.endswith(".md") or not os.path.isfile(caminho):
+            continue
+        if nome == INDICE:
+            try:
+                with open(caminho, encoding="utf-8", errors="replace") as f:
+                    if not f.read().strip():
+                        continue
+            except OSError:
+                continue
+        achados.append((nome, os.path.getmtime(caminho)))
+    return tuple(achados)
+
+
+@lru_cache(maxsize=None)
+def detectar(pasta: str) -> Memoria:
+    """Memória do projeto de `pasta`. Memoizada por processo (precedente: a
+    sonda do `shell`): o aviso do lançamento e a trava do adapter consultam no
+    mesmo lançamento e não podem divergir."""
+    diretorio = diretorio_da_memoria(pasta)
+    return Memoria(raiz_do_projeto(pasta), diretorio, _arquivos_que_contam(diretorio))
