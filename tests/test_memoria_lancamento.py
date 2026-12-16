@@ -110,3 +110,60 @@ def test_usuario_com_a_trava_desligada_nao_trava_e_nao_avisa(lancamento, tmp_pat
     cli.main(["claude"])
     assert VAR not in lancamento["env"]
     assert "memória da ferramenta" not in capsys.readouterr().err
+
+
+def test_validar_informa_a_memoria_sem_mudar_o_codigo_de_saida(tmp_path, monkeypatch, capsys):
+    trab = _preparar_pasta_valida(tmp_path, monkeypatch)
+    sem_memoria = cli.main(["validar", str(trab)])
+    out_sem = capsys.readouterr().out
+    _plantar(trab)
+    com_memoria = cli.main(["validar", str(trab)])
+    out_com = capsys.readouterr().out
+    assert "Memória da ferramenta" not in out_sem
+    assert "Memória da ferramenta: 1 projeto(s) com memória." in out_com
+    assert memoria_ferramenta.diretorio_da_memoria(str(trab)) in out_com
+    # O achado é informativo: a seção de memória NÃO muda o código de saída. O
+    # valor absoluto depende do resto do relatório (a pasta da fixture já tem o
+    # achado de agente-default), por isso o que se afirma é a igualdade.
+    assert com_memoria == sem_memoria
+
+
+def test_validar_lista_cada_arquivo_com_o_seu_instante(tmp_path, monkeypatch, capsys):
+    trab = _preparar_pasta_valida(tmp_path, monkeypatch)
+    _plantar(trab)
+    cli.main(["validar", str(trab)])
+    out = capsys.readouterr().out
+    assert "fato.md (" in out
+
+
+def test_validar_nao_informa_quando_o_usuario_desligou_a_trava(tmp_path, monkeypatch, capsys):
+    trab = _preparar_pasta_valida(tmp_path, monkeypatch)
+    usuario = os.path.join(os.environ["HOME"], ".config", "koine", "teste.md")
+    with open(usuario, "w", encoding="utf-8") as f:
+        f.write("---\ntype: usuario\nnome: Teste\nmemoria-da-ferramenta: livre\n---\n\n# Teste\n")
+    _plantar(trab)
+    cli.main(["validar", str(trab)])
+    assert "Memória da ferramenta" not in capsys.readouterr().out
+
+
+def test_validar_deduplica_o_projeto_com_varios_alvos(tmp_path, monkeypatch, capsys):
+    trab = _preparar_pasta_valida(tmp_path, monkeypatch)
+    (trab / ".git").mkdir()
+    sub = trab / "sub"
+    sub.mkdir()
+    _plantar(trab)
+    cli.main(["validar", str(trab), str(sub)])
+    assert "1 projeto(s) com memória" in capsys.readouterr().out
+
+
+def test_validar_e_o_aviso_do_lancamento_concordam(lancamento, tmp_path, monkeypatch, capsys):
+    """Quem avisa antes e quem confere na hora não podem discordar."""
+    trab = _preparar_pasta_valida(tmp_path, monkeypatch)
+    for plantada in (False, True):
+        if plantada:
+            _plantar(trab)
+        cli.main(["claude"])
+        avisou = "memória da ferramenta" in capsys.readouterr().err
+        cli.main(["validar", str(trab)])
+        informou = "Memória da ferramenta" in capsys.readouterr().out
+        assert avisou == informou == plantada

@@ -289,3 +289,44 @@ def relatorio_correcao(corrigidos: list[Achado], pendentes: list[Achado]) -> str
     linhas.append(relatorio(pendentes).rstrip("\n") if pendentes
                   else "Nada pendente.")
     return "\n".join(linhas) + "\n"
+
+
+def memorias_dos_alvos(alvos: list[str], cfg: str) -> list:
+    """Memória da ferramenta dos projetos a que os alvos pertencem. Informativo:
+    não é `Achado`, não entra na contagem nem no código de saída — memória da
+    ferramenta não é defeito de arquivo da pasta, e o `validar` é gate de
+    script. Um item por diretório de memória, mesmo com vários alvos. Usa a
+    MESMA decisão do lançamento (`avaliar`): quem desligou a trava não recebe
+    aviso de uma trava que não vale para ele."""
+    from koine import agente as _a
+    from koine import memoria_ferramenta as _mf
+    usuario = _a.usuario_path(cfg)
+    vistos, achadas = set(), []
+    for alvo in alvos:
+        if not os.path.isdir(alvo):
+            continue
+        d = _mf.avaliar(os.path.abspath(alvo), usuario)
+        if d.avisar and d.memoria.diretorio not in vistos:
+            vistos.add(d.memoria.diretorio)
+            achadas.append(d.memoria)
+    return achadas
+
+
+def relatorio_memoria(memorias: list) -> str:
+    """Seção do relatório. Vazia quando não há memória (zero falso positivo)."""
+    if not memorias:
+        return ""
+    import time
+    linhas = [f"Memória da ferramenta: {len(memorias)} projeto(s) com memória.\n"]
+    for m in memorias:
+        linhas.append(f"  ⚠ {m.raiz_do_projeto}")
+        linhas.append(f"      {m.diretorio}")
+        for nome, instante in m.arquivos:
+            quando = time.strftime("%Y-%m-%d %H:%M", time.localtime(instante))
+            linhas.append(f"        {nome} ({quando})")
+        linhas.append("      O Claude Code guarda isto fora do Koine, e a trava não vale")
+        linhas.append("      enquanto a memória existir. Migre para os arquivos do Koine:")
+        linhas.append("      guia corrigir-instalacao-com-memoria-da-ferramenta:")
+        linhas.append("      https://github.com/jrunic/koine/blob/main/docs/guias/"
+                      "corrigir-instalacao-com-memoria-da-ferramenta.md")
+    return "\n".join(linhas) + "\n"
