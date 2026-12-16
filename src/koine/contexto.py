@@ -68,14 +68,14 @@ class ContextoMontado:
 
 
 def _achar_usuario(cfg: str) -> str:
-    mds = [f for f in os.listdir(cfg) if f.endswith(".md")]
+    mds = paths.md_de_usuario(cfg)
     if len(mds) != 1:
         raise ValueError(f"esperado 1 arquivo de usuário em {cfg}, achei {mds}")
     return os.path.join(cfg, mds[0])
 
 
 def _achar_usuario_opcional(cfg: str) -> str:
-    mds = [f for f in os.listdir(cfg) if f.endswith(".md")]
+    mds = paths.md_de_usuario(cfg)
     return os.path.join(cfg, mds[0]) if len(mds) == 1 else ""
 
 
