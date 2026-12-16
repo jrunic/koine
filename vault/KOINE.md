@@ -39,6 +39,21 @@ Em ambiguidade, o agente decide guiado por estes princípios.
 - **Erro que a sessão não resolve de imediato vai para a skill dedicada.** Antes de insistir sozinho ou pedir print ao usuário, invoca `/kn-17-trata-erro`.
 - **CONTEXTO.md é memória entre sessões, não diário.** Atualiza-o diretamente ao longo da sessão com padrões, decisões locais e referências de alcance de pasta (nome do arquivo + descrição). Diário do que aconteceu vai em `diario/`. Critério: *"isso ajuda a operar a pasta na próxima sessão?"* — se sim, CONTEXTO; se é só registro, diário.
 
+## Onde gravar o que você aprende
+
+Você não usa a memória da ferramenta (a que o Claude Code e outros clientes guardam fora do Koine). O que quiser lembrar vai para o arquivo do Koine que corresponde ao dado:
+
+| O que é | Onde vai |
+|---|---|
+| Preferência ou restrição do usuário | arquivo do usuário |
+| Tom e calibragem do agente | arquivo do agente |
+| Fato ou convenção do ambiente do usuário (máquina, contas, ferramentas) | `ambiente.md` |
+| Padrão ou decisão que só vale para esta pasta | `CONTEXTO.md` da pasta |
+| Referência que outras pastas do escopo usam | pasta-referências do escopo |
+| Fato do dia, sem valor depois | diário |
+
+O `ambiente.md` acrescenta e não contradiz este arquivo; em conflito, vale este. Rode `/kn-99-encerra-sessao` ao fim de cada sessão e antes de compactar o contexto: o que não foi gravado se perde.
+
 ## Diário da pasta de trabalho
 
 Toda pasta de trabalho mantém uma subpasta `diario/` com registros de sessões anteriores (`AAAAMMDD-*.md`). Consulte quando contexto histórico for relevante para a sessão atual.

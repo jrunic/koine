@@ -27,9 +27,12 @@ def test_koine_md_nao_vira_catalogo_de_erros():
         )
 
 
-def test_koine_md_tem_no_maximo_uma_linha_a_mais_que_o_baseline():
-    # Baseline medido em 19/09/2026, antes desta mudança: 43 linhas
-    # (`wc -l vault/KOINE.md`). Depois desta task: 44. Se crescer mais que
-    # isso, alguém colou instrução extra em vez de uma linha só.
+def test_koine_md_nao_passa_do_teto_de_linhas():
+    # Baseline medido em 19/09/2026: 43 linhas; 44 depois da linha do
+    # `/kn-17-trata-erro`. Em 16/12/2026 entrou a seção "Onde gravar o que você
+    # aprende" (tabela de destinos e instrução de fechamento), 15 linhas, por
+    # decisão do mantenedor: é a regra que impede o agente de gravar na memória
+    # da ferramenta, e precisa estar na sessão desde o início. O teto sobe para
+    # 60 e continua cobrando: quem passar disso colou instrução extra.
     linhas = _texto().count("\n")
-    assert linhas <= 44, f"KOINE.md tem {linhas} linhas — baseline+1 é 44"
+    assert linhas <= 60, f"KOINE.md tem {linhas} linhas — o teto é 60"
