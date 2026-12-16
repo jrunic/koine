@@ -77,3 +77,39 @@ def test_kn99_repassa_a_secao_de_memoria_do_validar_e_nao_procura_a_pasta():
     # Sem o comando a Rodada 5 não confere memória: ler a pasta do cliente
     # exigiria raiz que os adapters não liberam, e travaria em silêncio.
     assert "não confere memória" in texto
+
+
+import pytest  # noqa: E402
+
+DOCS_DO_TEMA = {
+    "docs/guias/onde-o-agente-grava-o-que-aprende.md": "guia",
+    "docs/explicacoes/por-que-o-agente-nao-usa-a-memoria-da-ferramenta.md": "explicacao",
+    "docs/guias/corrigir-instalacao-com-memoria-da-ferramenta.md": "guia",
+    "docs/decisoes/20261216-agente-nao-usa-a-memoria-da-ferramenta.md": "decisao",
+}
+
+# Repositório público: a lista literal do vocabulário interno NÃO mora aqui (levar
+# o vocabulário proibido para o repo público é o vazamento que ele evitaria). Fica
+# só o que é genérico: caminho absoluto de usuário. A varredura do vocabulário
+# interno é a da Task 8, rodada da pasta de trabalho.
+PROIBIDOS = ("/Users/", "/home/")
+
+
+@pytest.mark.parametrize("caminho,tipo", DOCS_DO_TEMA.items())
+def test_documento_do_tema_existe_com_frontmatter_do_repo(caminho, tipo):
+    texto = _ler(*caminho.split("/"))
+    assert texto.startswith("---\n")
+    cab = texto.split("---\n")[1]
+    assert f"tipo: {tipo}" in cab
+    assert "escopo: repo:koine" in cab
+    assert "projeto: koine" in cab
+    # Sem `dominios:` o gerador de índice deixa o arquivo de fora (medido na
+    # revisão: a ADR de 29/09 está nessa situação).
+    assert "dominios: [tecnologia]" in cab
+
+
+@pytest.mark.parametrize("caminho", DOCS_DO_TEMA)
+def test_documento_do_tema_nao_carrega_caminho_absoluto(caminho):
+    texto = _ler(*caminho.split("/"))
+    for termo in PROIBIDOS:
+        assert termo not in texto, f"{caminho}: contém {termo!r}"
