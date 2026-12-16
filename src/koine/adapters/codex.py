@@ -67,6 +67,7 @@ def _render(cm: ContextoMontado) -> str:
 
     add("Usuário", cm.usuario_path)
     add("Koine", cm.koine_path)
+    add("Ambiente do usuário", cm.ambiente_path)
     add("Agente", cm.agente_path)
     if not cm.bootstrap:
         add("Escopo", cm.escopo_path)

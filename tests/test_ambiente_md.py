@@ -96,3 +96,47 @@ def test_resolver_nao_confunde_ambiente_na_raiz_com_o_da_subpasta(tmp_path, monk
     cm = contexto.resolver("", str(trab))
     assert cm.ambiente_path == ""
     assert cm.usuario_path == os.path.join(cfg, "teste.md")
+
+
+from koine import adapters  # noqa: E402
+from koine.contexto import ContextoMontado  # noqa: E402
+
+MARCA = "AMBIENTE-PLANTADO-XYZ"
+
+
+def _cm_com_ambiente(tmp_path):
+    def w(n, t):
+        p = str(tmp_path / n)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(t)
+        return p
+    return ContextoMontado(
+        usuario_path=w("u.md", "# U\nx"), koine_path=w("k.md", "# K\nx"),
+        agente_path=w("hermes.md", "# H\nx"), escopo_path=w("e.md", "# E\nx"),
+        indice_paths=[w("kn-indice-tecnologia.md", "# I\nx")],
+        contexto_path=w("CONTEXTO.md", "# C\nx"), pasta_abs=str(tmp_path),
+        ambiente_path=w("ambiente-fonte.md", f"---\ntype: ambiente\n---\n\n{MARCA}\n"))
+
+
+def _conteudos(lanc):
+    return list(lanc.arquivos_externos.values()) + list(lanc.arquivos_working_dir.values())
+
+
+@pytest.mark.parametrize("cliente", sorted(adapters.REGISTRY))
+def test_todo_adapter_entrega_a_camada_de_ambiente_no_lancamento(cliente, tmp_path):
+    lanc = adapters.get(cliente).renderizar(_cm_com_ambiente(tmp_path))
+    assert any(MARCA in c for c in _conteudos(lanc)), cliente
+
+
+@pytest.mark.parametrize("cliente", sorted(adapters.REGISTRY))
+def test_todo_adapter_entrega_a_camada_de_ambiente_no_koine_gerar(cliente, tmp_path):
+    _, conteudo = adapters.get(cliente).renderizar_para_pasta(_cm_com_ambiente(tmp_path))
+    assert MARCA in conteudo, cliente
+
+
+@pytest.mark.parametrize("cliente", sorted(adapters.REGISTRY))
+def test_sem_ambiente_nenhum_adapter_entrega_a_marca(cliente, tmp_path):
+    cm = _cm_com_ambiente(tmp_path)
+    cm.ambiente_path = ""
+    lanc = adapters.get(cliente).renderizar(cm)
+    assert not any(MARCA in c for c in _conteudos(lanc)), cliente

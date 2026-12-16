@@ -54,6 +54,9 @@ def renderizar(cm: ContextoMontado) -> Lancamento:
     if cm.koine_path:
         lanc.arquivos_externos[os.path.join(instr, "koine.instructions.md")] = \
             render.wrapar_instructions(_ler(cm.koine_path))
+    if cm.ambiente_path:
+        lanc.arquivos_externos[os.path.join(instr, "ambiente.instructions.md")] = \
+            render.wrapar_instructions(_ler(cm.ambiente_path))
     lanc.arquivos_externos[os.path.join(instr, "agente.instructions.md")] = \
         render.wrapar_instructions(_ler(cm.agente_path))
 
