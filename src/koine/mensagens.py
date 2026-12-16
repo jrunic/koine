@@ -501,3 +501,15 @@ def aviso_carga_dupla(arquivo: str, comando: str) -> str:
             f"recebe por fora, e os dois são carregados juntos.\n"
             f"       Ele foi criado por `{comando}` e não é mais necessário: "
             f"apague-o quando quiser.\n")
+
+
+def aviso_memoria_da_ferramenta(memoria) -> str:
+    """Uma linha, no stderr, antes do cliente subir. Avisa e nunca bloqueia
+    (mesma limitação do aviso de ficha reposta: em sessão remota pode não
+    chegar — o `koine validar` e a Rodada 5 do `/kn-99` cobrem esse caso)."""
+    return (f"aviso: memória da ferramenta do projeto {memoria.raiz_do_projeto} em "
+            f"{memoria.diretorio} ({len(memoria.arquivos)} arquivo(s)); a trava não foi "
+            "aplicada para o agente não ficar sem o que ela guardou. Migre para os "
+            "arquivos do Koine: guia corrigir-instalacao-com-memoria-da-ferramenta ("
+            "https://github.com/jrunic/koine/blob/main/docs/guias/"
+            "corrigir-instalacao-com-memoria-da-ferramenta.md).")

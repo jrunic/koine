@@ -23,6 +23,7 @@ from koine import (
     instantaneo as _instantaneo,
     instalar as _instalar,
     launch,
+    memoria_ferramenta,
     mensagens,
     paseo,
     paseo_diagnostico,
@@ -1066,6 +1067,13 @@ def _rodar_cliente(cliente: str, args: list[str]) -> int:
     except conflito.ConflitoErro as e:
         print(str(e), file=sys.stderr)
         return 1
+    if cliente == "claude":
+        # Mesma decisão do adapter (memoizada): quem avisa e quem trava não
+        # divergem. O ramo `_lancar_avisando_sem_contexto` não avisa — a pasta
+        # não foi escolhida por ninguém —, e a trava dele vem do adapter.
+        decisao = memoria_ferramenta.avaliar(cm.pasta_abs, cm.usuario_path)
+        if decisao.avisar:
+            print(mensagens.aviso_memoria_da_ferramenta(decisao.memoria), file=sys.stderr)
     chrome_arg = []
     if canal_paseo and cliente == "claude" and os.environ.get("KOINE_PASEO_CHROME", "1") != "0":
         # Paridade com o paseo-jd-shim do infra-manager: o binário claude já
