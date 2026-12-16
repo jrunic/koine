@@ -23,6 +23,11 @@ a memória existente em uma seção que não muda o código de saída. Quem pref
 manter a memória da ferramenta desliga a trava com `memoria-da-ferramenta: livre`
 no arquivo do usuário.
 
+O `ambiente.md` do usuário (`ambiente/ambiente.md`, na pasta de configuração)
+passa a ser uma camada de contexto entregue por todos os clientes. O nome fica
+reservado na raiz da configuração: um arquivo criado no lugar errado não derruba
+mais o arquivo do usuário.
+
 Documentação nova: um guia de onde o agente grava o que aprende, a explicação do
 motivo, o guia para corrigir instalações que já usam a memória da ferramenta e a
 ADR da decisão.

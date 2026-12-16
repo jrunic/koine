@@ -109,6 +109,7 @@ adapter).
   escopos/<slug>.md
   dominios/<dom>.md
   agentes/<nome>.md
+  ambiente/ambiente.md          # fatos do ambiente do usuário (camada de contexto)
   aliases.json
 ~/.cache/koine/                 # cache descartável (XDG_CACHE_HOME)
 ```

@@ -101,6 +101,7 @@ DOCS_DO_TEMA = {
     "docs/explicacoes/por-que-o-agente-nao-usa-a-memoria-da-ferramenta.md": "explicacao",
     "docs/guias/corrigir-instalacao-com-memoria-da-ferramenta.md": "guia",
     "docs/decisoes/20261216-agente-nao-usa-a-memoria-da-ferramenta.md": "decisao",
+    "docs/decisoes/20261216-ambiente-md-do-usuario.md": "decisao",
 }
 
 # Repositório público: a lista literal do vocabulário interno NÃO mora aqui (levar
