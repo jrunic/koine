@@ -49,3 +49,31 @@ def test_o_ambiente_acrescenta_e_nao_contradiz_o_koine_md():
 def test_a_secao_e_curta():
     # Carregada em toda sessão: cada linha custa token em toda sessão.
     assert _secao_de_destinos().count("\n") <= 16
+
+
+def _kn99():
+    # Normaliza as quebras de linha: a prosa da skill é reflowável, e um teste
+    # que depende de onde a linha quebra falha por reformatação, não por defeito.
+    return " ".join(_ler("vault", "habilidades", "kn-99-encerra-sessao", "SKILL.md").split())
+
+
+def test_kn99_manda_o_que_o_agente_quis_lembrar_para_a_tabela_do_koine_md():
+    texto = _kn99()
+    assert "Você quis lembrar algo" in texto
+    assert "nunca a memória da ferramenta" in texto
+    assert "Onde gravar o que você aprende" in texto
+
+
+def test_kn99_tem_a_linha_na_tabela_pergunta_destino():
+    assert re.search(r"\| O agente quis lembrar algo \|[^|]*nunca a memória da ferramenta",
+                     _kn99())
+
+
+def test_kn99_repassa_a_secao_de_memoria_do_validar_e_nao_procura_a_pasta():
+    texto = _kn99()
+    assert "Memória da ferramenta:" in texto
+    assert "corrigir-instalacao-com-memoria-da-ferramenta" in texto
+    assert "github.com/jrunic/koine/blob/main/docs/guias/" in texto
+    # Sem o comando a Rodada 5 não confere memória: ler a pasta do cliente
+    # exigiria raiz que os adapters não liberam, e travaria em silêncio.
+    assert "não confere memória" in texto
