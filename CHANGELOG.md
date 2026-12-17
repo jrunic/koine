@@ -32,8 +32,6 @@ Documentação nova: um guia de onde o agente grava o que aprende, a explicaçã
 motivo, o guia para corrigir instalações que já usam a memória da ferramenta e a
 ADR da decisão.
 
-## [0.20.2] — 2026-10-07
-
 ### Adicionado — guia de backup do Koine, do Paseo e das skills
 
 O guia [Fazer o backup do Koine](docs/guias/fazer-backup-do-koine.md) diz o que
@@ -42,6 +40,22 @@ que restaurou. Traz um script de Python (o guia é a fonte dele; não é comando
 Koine) que mede, monta, envia cifrado, restaura e limpa as cópias `.bak`. Cobre
 três casos que enganam: a skill de usuário que só existe na pasta do cliente, a
 skill que é link e o banco do Paseo em uso.
+
+### Adicionado — guia e skill de transferência de conhecimento entre agentes
+
+O guia [Transferir conhecimento entre agentes](docs/guias/transferir-conhecimento-entre-agentes.md)
+e a skill `/kn-06-transfere-conhecimento` levam o que um agente sabe de alguns
+projetos para o agente de outra pessoa, com a decisão da dona item a item. Na
+origem, a skill verifica a memória da ferramenta, inventaria o que cada projeto
+precisa, lista o dado sensível e a credencial e monta um pacote com manifesto e
+roteiro. No destino, confere o pacote, aponta o que colide (escopo, domínio,
+agente, skill, caminho da origem) e destila por acréscimo nos arquivos do dono.
+Credencial, rotina agendada, histórico do git, cópias `.bak` e o vault não
+passam. O script de Python fica ao lado do `SKILL.md` e dentro do guia (não é
+comando do Koine). Provado em máquinas de teste no Linux, no macOS e no
+Windows; a execução entre duas pessoas reais ainda não foi feita.
+
+## [0.20.2] — 2026-10-07
 
 ### Corrigido — `/kn-17-trata-erro` encerrava em casos do catálogo cuja causa está em aberto
 
