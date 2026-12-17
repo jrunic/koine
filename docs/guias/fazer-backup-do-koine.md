@@ -691,7 +691,7 @@ python3 koine_backup.py restaurar ./baixado
 
 Sem `--home`, o `restaurar` escreve no **seu** HOME e nas variáveis que você tem definidas. **Para testar sem tocar na sua máquina**, restaure numa casa de teste: `python3 koine_backup.py restaurar ./baixado --home ./casa-de-teste`. Com `--home` o script ignora `XDG_*` e `PASEO_HOME` e usa as pastas de dentro dessa casa.
 
-Baixe a pasta do **dia**, a que tem `MANIFESTO.json`, e não a pasta `diario` inteira. O script **não sobrescreve** nada que já exista: o que já estava lá fica, e a contagem aparece no fim.
+Baixe a pasta do **dia**, a que tem `MANIFESTO.json`, e não a pasta `diario` inteira. Para ver os dias que existem: `rclone lsf --dirs-only koine-cifrado:diario`. O script **não sobrescreve** nada que já exista: o que já estava lá fica, e a contagem aparece no fim.
 
 **Em máquina nova: restaure primeiro e instale depois.** Na ordem inversa, o `koine instalar` cria os apelidos e os domínios dele, a restauração não sobrescreve, e os seus se perdem **com mensagem de sucesso**. Na ordem certa o instalador preserva o que veio da restauração e acrescenta o dele. Ele põe o apelido `koine` no `aliases.json` e a linha `agente-default` no arquivo do usuário, com um `.bak` novo. Isso é esperado. Não é falha da restauração. Os passos:
 
@@ -712,7 +712,7 @@ Baixe a pasta do **dia**, a que tem `MANIFESTO.json`, e não a pasta `diario` in
 
 Com a mesma identidade e só o banco diferente (o Paseo seguiu gravando), o script **mantém** o banco da máquina, restaura o resto e avisa. Para trocar pelo banco do backup, mova a pasta do Paseo e rode de novo.
 
-O `restaurar` lista, no fim, de onde veio cada pasta passada com `--tambem` (o caminho de origem, inteiro). Em máquina nova, devolva-as à mão para esse mesmo caminho. **Num teste com `--home`, não devolva**: o aviso aponta para a origem, e copiar para lá escreveria por cima dela. Para provar que o extra foi levado, confira que a pasta está em `extras/` dentro da cópia baixada, com o conteúdo certo.
+O `restaurar` lista, no fim, de onde veio cada pasta passada com `--tambem` (o caminho de origem, inteiro). Em máquina nova, devolva-as à mão. Uma pasta de trabalho com apelido volta para onde o `aliases.json` restaurado a procura: se o apelido é relativo ao HOME (`"from": "home"`), é dentro do HOME da máquina nova, e o caminho que o aviso mostra é o da máquina antiga. Uma pasta sem apelido volta para o caminho de origem, se ele existir na máquina nova. **Num teste com `--home`, não devolva**: o aviso aponta para a origem, e copiar para lá escreveria por cima dela. Para provar que o extra foi levado, confira que a pasta está em `extras/` dentro da cópia baixada, com o conteúdo certo.
 
 **Depois de restaurar, confira:**
 
