@@ -34,7 +34,7 @@ Três classes. **Entra** é o que só existe aqui e você escreveu ou configurou
 | Paseo: `config.json`, `daemon-keypair.json`, `server-id`, `local-credential`, `cli-client-id` | entra | identidade e configuração; perdê-las obriga a parear de novo todos os aparelhos, sem mensagem de erro |
 | Paseo: `agents`, `schedules`, `projects`, `paseo-attachments`, `uploads`, `creations`, `agent-requests`, `plugin-settings` | entra | registro dos seus agentes, agendamentos e anexos |
 | Paseo: o banco `paseo.db` | entra, por cópia consistente | o banco tem um log de escrita ativo; copiar só o arquivo perde dado (seção 5) |
-| `CONTEXTO.md` de cada pasta de trabalho, a pasta-referências de cada escopo e o diário da sessão | entra, **se você não os salva por outro caminho** | ficam fora da pasta do Koine; o script lista onde estão (seção 4) |
+| `CONTEXTO.md` de cada pasta de trabalho, a pasta-referências de cada escopo e o diário da sessão | entra, **se você não os salva por outro caminho** | ficam fora da pasta do Koine. O `medir` lista as pastas-referências dos seus escopos e as pastas de trabalho que você registrou como apelido; o diário você localiza (fica na pasta de trabalho do seu agente). Leve-os com `--tambem` (seção 3) |
 | Dados do Koine (o vault) | regenera | o `koine instalar` repõe |
 | Cache do Koine | regenera em parte | guarda a foto da ficha de cada pasta e os backups das skills trocadas numa atualização, que não se refazem sozinhos; nasce vazio numa instalação nova |
 | Paseo: `cache`, `runtime`, `terminal-worker`, modelos de voz | regenera | o Paseo recria |
@@ -64,7 +64,7 @@ Primeiro veja o que você tem e quanto pesa. Salve o script da seção 4 como `k
 python3 koine_backup.py medir
 ```
 
-No Windows, use `py koine_backup.py medir`. O comando só lê. Mostra cada pasta com o tamanho. Marca o que é link e para onde aponta, e avisa de link quebrado. Diz **qual pasta do Paseo** está usando. Lista também as pastas-referências e as pastas de trabalho que os seus escopos declaram. Essas ficam fora da pasta do Koine. Se você não as guarda de outro jeito, passe cada uma com `--tambem`.
+No Windows, use `py koine_backup.py medir`. O comando só lê. Mostra cada pasta com o tamanho. Marca o que é link e para onde aponta, e avisa de link quebrado. Diz **qual pasta do Paseo** está usando. Lista também as pastas-referências que os seus escopos declaram e as pastas de trabalho que você registrou como apelido. Essas ficam fora da pasta do Koine. Se você não as guarda de outro jeito, passe cada uma com `--tambem`.
 
 ## 4. O script
 
@@ -712,7 +712,7 @@ Baixe a pasta do **dia**, a que tem `MANIFESTO.json`, e não a pasta `diario` in
 
 Com a mesma identidade e só o banco diferente (o Paseo seguiu gravando), o script **mantém** o banco da máquina, restaura o resto e avisa. Para trocar pelo banco do backup, mova a pasta do Paseo e rode de novo.
 
-O `restaurar` lista, no fim, de onde veio cada pasta passada com `--tambem`: devolva-as à mão.
+O `restaurar` lista, no fim, de onde veio cada pasta passada com `--tambem` (o caminho de origem, inteiro). Devolva-as à mão para esse mesmo caminho. Num teste com `--home`, copie para o lugar equivalente **dentro** da casa de teste, para não escrever por cima da origem. A pasta de trabalho de um apelido, por exemplo, volta para o caminho que o `aliases.json` restaurado indica.
 
 **Depois de restaurar, confira:**
 
@@ -735,7 +735,7 @@ python3 koine_backup.py bak
 
 Sem `--apagar` o comando só **mostra** o que apagaria. O script só toca as cópias do arquivo do usuário, não as de outros arquivos nem as do Paseo.
 
-A regra: sai só a cópia que é velha por **todas** as réguas. Ficam a cópia que estiver entre as 3 de maior número no fim do nome (`.bak.5`, `.bak.4`, ...), ou entre as 3 de maior texto nas de nome `.bak-TEXTO`, ou entre as 3 mais novas pela **data de modificação do arquivo** (não a data que o nome possa ter). O motivo: depois de uma limpeza, o Koine volta a gravar no primeiro nome livre. O `.bak` simples passa a ser a cópia **mais nova**, e nenhuma régua sozinha a reconhece. Por isso podem sobrar mais de três. Para apagar de fato: `python3 koine_backup.py bak --apagar`.
+A regra: sai só a cópia que é velha por **todas** as réguas. Ficam a cópia que estiver entre as 3 de maior número no fim do nome (`.bak.5`, `.bak.4`, ...), ou entre as 3 de maior texto nas de nome `.bak-TEXTO`, ou entre as 3 mais novas pela **data de modificação do arquivo** (não a data que o nome possa ter). O motivo: depois de uma limpeza, o Koine volta a gravar no primeiro nome livre. Pelo número no nome, o `.bak` simples parece a cópia **mais velha** e é, na verdade, a mais nova; só a data o mostra, e a data sozinha se perde quando o arquivo é copiado. Por isso nenhuma régua decide sozinha, e podem sobrar mais de três. Para apagar de fato: `python3 koine_backup.py bak --apagar`.
 
 ## 10. Se algo der errado
 
