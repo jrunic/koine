@@ -49,6 +49,7 @@ Espaço entre blocos permite adicionar skills futuras sem renumeração cascata.
 | **kn-03-cria-agente** | `/kn-03-cria-agente` | Quando emerge tipo de sessão recorrente com voz distinta | Criar agente operacional derivado especializado em um tipo de trabalho |
 | **kn-04-conecta-o-paseo** | `/kn-04-conecta-o-paseo` | 1× por máquina — opcional | Preparar o acesso de fora do computador: detecta quais clientes têm caminho, escreve os providers, deixa o ditado em português e conduz o pareamento do celular |
 | **kn-05-cria-skill** | `/kn-05-cria-skill` | Quando um fluxo se repete e nenhuma kn-NN cobre | Criar skill própria do usuário — entrevista o procedimento e materializa um SKILL.md fora do vault, distribuído a cada cliente IA |
+| **kn-06-transfere-conhecimento** | `/kn-06-transfere-conhecimento` | Raro — quando alguém vai assumir projetos de outra pessoa | Levar o conhecimento de um agente para o agente de outra pessoa, por projetos escolhidos, com a decisão da dona item a item: inventário, sensível e credencial, memória da ferramenta migrada, pacote com manifesto e roteiro, e a recepção no destino |
 | **kn-11-mantem-referencia** | `/kn-11-mantem-referencia` | Frequente — durante o trabalho real | Catalogar conhecimento (pessoa, decisão, aprendizado, evento) na pasta-referências do escopo atual |
 | **kn-12-prepara-contexto** | `/kn-12-prepara-contexto` | Quando o binário não está disponível | Gerar `CLAUDE.md` e índices de domínio no modo skills |
 | **kn-13-sabatina-plano** | `/kn-13-sabatina-plano` | Quando é preciso entender antes de decidir | Entrevista socrática que confere o que o usuário afirma contra a evidência real, afia o vocabulário no `GLOSSARIO.md` e registra a decisão que passa nos três critérios |
@@ -180,6 +181,43 @@ detectado na máquina.
   skill
 
 **SKILL.md:** `~/.local/share/koine/habilidades/kn-05-cria-skill/SKILL.md`
+
+---
+
+## `kn-06-transfere-conhecimento`
+
+**Roda quando outra pessoa vai assumir projetos** que o seu agente conhece,
+e ela também usa o Koine.
+
+Conduz a transferência nos dois papéis. Na **origem**: verifica a memória da
+ferramenta, inventaria o que cada projeto precisa, lista o dado sensível e a
+credencial, pede a decisão da dona item a item e monta um pacote com
+manifesto e roteiro. No **destino**: confere o pacote, trata as colisões,
+destila por acréscimo nos arquivos do dono e testa com uma rotina real.
+Credencial, rotina agendada, o vault e as skills `kn-*` não passam; o
+histórico do git, as cópias `.bak` e o que está atrás de link também não.
+
+**Quando invocar:**
+- Origem: a pessoa decidiu passar projetos e abriu um workspace só para isso
+- Destino: o pacote chegou
+
+**Inputs:**
+- Origem: as pastas dos projetos e as decisões da dona
+- Destino: o pacote `.zip`
+
+**Outputs:**
+- Origem: o pacote com `MANIFESTO.json` e `ROTEIRO.md`
+- Destino: a pasta de recebimento conferida, as pastas dos projetos e os
+  arquivos do dono acrescidos
+
+**Exige:** Python 3.9 ou maior. O script `koine_transferencia.py` mora ao
+lado do `SKILL.md`.
+
+**Skills relacionadas:**
+- `/kn-02-mantem-catalogo` e `/kn-11-mantem-referencia` — onde a memória da
+  ferramenta é migrada antes
+
+**SKILL.md:** `~/.local/share/koine/habilidades/kn-06-transfere-conhecimento/SKILL.md`
 
 ---
 
@@ -471,6 +509,7 @@ Após `koine instalar`:
 ├── kn-03-cria-agente/SKILL.md
 ├── kn-04-conecta-o-paseo/SKILL.md
 ├── kn-05-cria-skill/SKILL.md
+├── kn-06-transfere-conhecimento/SKILL.md
 ├── kn-11-mantem-referencia/SKILL.md
 ├── kn-12-prepara-contexto/SKILL.md
 ├── kn-13-sabatina-plano/SKILL.md
