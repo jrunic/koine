@@ -697,7 +697,7 @@ Baixe a pasta do **dia**, a que tem `MANIFESTO.json`, e não a pasta `diario` in
 
 1. Instale o `rclone` e crie a camada de cifra de novo, com a **senha e o sal** (a configuração da máquina antiga não existe aqui).
 2. Baixe a pasta do dia e rode `restaurar`.
-3. Rode o `koine instalar`.
+3. Instale o Koine pelo [guia de instalação](instalacao.md). O instalador já roda o `koine instalar`; se o Koine já estava na máquina, rode `koine instalar` de novo.
 4. Confira.
 
 **Os códigos de saída do `restaurar`:**
@@ -712,7 +712,7 @@ Baixe a pasta do **dia**, a que tem `MANIFESTO.json`, e não a pasta `diario` in
 
 Com a mesma identidade e só o banco diferente (o Paseo seguiu gravando), o script **mantém** o banco da máquina, restaura o resto e avisa. Para trocar pelo banco do backup, mova a pasta do Paseo e rode de novo.
 
-O `restaurar` lista, no fim, de onde veio cada pasta passada com `--tambem` (o caminho de origem, inteiro). Em máquina nova, devolva-as à mão. Uma pasta de trabalho com apelido volta para onde o `aliases.json` restaurado a procura: se o apelido é relativo ao HOME (`"from": "home"`), é dentro do HOME da máquina nova, e o caminho que o aviso mostra é o da máquina antiga. Uma pasta sem apelido volta para o caminho de origem, se ele existir na máquina nova. **Num teste com `--home`, não devolva**: o aviso aponta para a origem, e copiar para lá escreveria por cima dela. Para provar que o extra foi levado, confira que a pasta está em `extras/` dentro da cópia baixada, com o conteúdo certo.
+O `restaurar` lista, no fim, de onde veio cada pasta passada com `--tambem` (o caminho de origem, inteiro). Em máquina nova, devolva-as à mão. Uma pasta de trabalho com apelido volta para onde o `aliases.json` restaurado a procura: se o apelido é relativo ao HOME (`"from": "home"`), é dentro do HOME da máquina nova, e o caminho que o aviso mostra é o da máquina antiga. Uma pasta sem apelido volta para o caminho de origem. Se esse caminho não existe na máquina nova, crie a pasta e copie o conteúdo para dentro: `mkdir -p DESTINO && cp -R PASTA-BAIXADA/extras/N-nome/. DESTINO/` (o ponto no fim evita que a pasta se aninhe dentro de si mesma). **Num teste com `--home`, não devolva**: o aviso aponta para a origem, e copiar para lá escreveria por cima dela. Para provar que o extra foi levado, confira que a pasta está em `extras/` dentro da cópia baixada, com o conteúdo certo.
 
 **Depois de restaurar, confira:**
 
