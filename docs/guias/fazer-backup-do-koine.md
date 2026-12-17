@@ -12,7 +12,39 @@ tags: [guia, backup, koine]
 
 # Fazer o backup do Koine
 
-## As pastas de skills de cada cliente
+Este guia mostra o que perder se a máquina morrer, o que guardar, onde guardar, de quanto em quanto tempo, e como provar que o backup restaura. Serve a quem usa o Koine e o Paseo e quer proteger os agentes e o que eles aprenderam.
+
+O guia traz um script de Python, na seção 4. Ele **não é um comando do Koine**: você o salva num arquivo e o roda. Só precisa do Python que o Koine já usa. Não cobre o modo skills, para quem não pode rodar Python.
+
+## 1. Antes de começar: a memória da ferramenta
+
+O Claude Code guarda uma memória própria por projeto, fora do que o Koine conhece. Ela **não entra neste backup e não se restaura**. Se existir, leve o que importa para os arquivos do Koine **antes** do primeiro backup.
+
+Confira com `koine validar <pasta-do-projeto>`: a seção "Memória da ferramenta" lista o que existe. Essa seção chega na versão 0.21.0 do Koine; em versão anterior, olhe à mão a pasta `memory` dentro de `projects` no diretório do Claude Code. Havendo memória, siga o guia [Corrigir uma instalação que usa a memória da ferramenta](corrigir-instalacao-com-memoria-da-ferramenta.md).
+
+## 2. O que se perde sem backup
+
+Três classes. **Entra** é o que só existe aqui e você escreveu ou configurou. **Regenera** é o que um comando ou o próprio programa refaz. **Fica de fora** é o que não vale levar, e o motivo vem junto.
+
+| Item | Classe | Por quê |
+|---|---|---|
+| Pasta de configuração do Koine: arquivo do usuário, `escopos`, `dominios`, `agentes`, `ambiente`, `aliases.json`, skills de usuário | entra | é o que você escreveu |
+| Pastas de skills de cada cliente de IA (tabela abaixo), **seguindo os links** | entra | a skill que você criou pode existir só ali, e o Koine reinstala só as dele (`kn-*`) |
+| No cliente Claude Code: `settings.json`, `CLAUDE.md`, `agents`, `commands`, `hooks` e o arquivo `.claude.json` | entra | configuração e instruções suas |
+| Paseo: `config.json`, `daemon-keypair.json`, `server-id`, `local-credential`, `cli-client-id` | entra | identidade e configuração; perdê-las obriga a parear de novo todos os aparelhos, sem mensagem de erro |
+| Paseo: `agents`, `schedules`, `projects`, `paseo-attachments`, `uploads`, `creations`, `agent-requests`, `plugin-settings` | entra | registro dos seus agentes, agendamentos e anexos |
+| Paseo: o banco `paseo.db` | entra, por cópia consistente | o banco tem um log de escrita ativo; copiar só o arquivo perde dado (seção 5) |
+| `CONTEXTO.md` de cada pasta de trabalho, a pasta-referências de cada escopo e o diário da sessão | entra, **se você não os salva por outro caminho** | ficam fora da pasta do Koine; o script lista onde estão (seção 4) |
+| Dados do Koine (o vault) | regenera | o `koine instalar` repõe |
+| Cache do Koine | regenera em parte | guarda a foto da ficha de cada pasta e os backups das skills trocadas numa atualização, que não se refazem sozinhos; nasce vazio numa instalação nova |
+| Paseo: `cache`, `runtime`, `terminal-worker`, modelos de voz | regenera | o Paseo recria |
+| Paseo e Claude Code: `plugins` | fica de fora | cada plugin se reinstala. Guarde só a lista: `plugins/sources.json` no Paseo e `plugins/known_marketplaces.json` no Claude Code, com `--tambem` (seção 4) |
+| Claude Code: `.credentials.json` | fica de fora | é a credencial do seu login; levá-la poria um segredo a mais no backup, e entrar de novo resolve |
+| Claude Code: `projects` (transcrições e memória) | fica de fora | volume (da ordem de gigabytes), dado sensível, e o que importa já vai para os seus arquivos. Para levá-las mesmo assim: `--tambem` |
+| Claude Code: histórico, sessões, `file-history`, `telemetry`, `debug`, `cache`, `backups` | fica de fora | estado de sessão e da máquina |
+| Logs do Paseo, `paseo.pid` e as cópias antigas `config.json.bak-*` | fica de fora | volume e estado de processo |
+
+**Pastas de skills de cada cliente.** O script leva as que existirem:
 
 | Cliente | Linux e macOS | Windows |
 |---|---|---|
@@ -22,7 +54,28 @@ tags: [guia, backup, koine]
 | OpenCode | `.config/opencode/skills` | `.config\opencode\skills` |
 | Codex (pasta compartilhada) | `.agents/skills` | `.agents\skills` |
 
-## O script
+As variáveis `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME` e `PASEO_HOME`, quando definidas, **mudam** a pasta do Koine e a do Paseo. O script as respeita. A variável `CLAUDE_CONFIG_DIR` não é tratada: se você a usa, passe a pasta com `--tambem`.
+
+## 3. Meça a sua máquina
+
+Primeiro veja o que você tem e quanto pesa. Salve o script desta seção como `koine_backup.py` numa pasta sua e rode:
+
+```bash
+python3 koine_backup.py medir
+```
+
+No Windows, use `py koine_backup.py medir`. O comando só lê. Mostra cada pasta com o tamanho. Marca o que é link e para onde aponta, e avisa de link quebrado. Diz **qual pasta do Paseo** está usando. Lista também as pastas-referências e as pastas de trabalho que os seus escopos declaram. Essas ficam fora da pasta do Koine. Se você não as guarda de outro jeito, passe cada uma com `--tambem`.
+
+## 4. O script
+
+Salve como `koine_backup.py`. Os comandos são:
+
+- `medir`: o que você tem.
+- `montar DESTINO [--tambem PASTA]`: monta uma cópia numa pasta nova e vazia.
+- `rotina REMOTO`: monta numa pasta temporária, envia e limpa. É o que se agenda.
+- `enviar PASTA REMOTO [--dias 30]`: envia uma cópia já montada e apaga as versões com mais de 30 dias.
+- `restaurar PASTA [--home PASTA]`: devolve a cópia para o lugar.
+- `bak [--apagar]`: limpa as cópias `.bak` do arquivo do usuário.
 
 ```python
 #!/usr/bin/env python3
@@ -506,3 +559,196 @@ def main(argv=None):
 if __name__ == "__main__":
     sys.exit(main())
 ```
+
+## 5. Os casos que enganam
+
+**A skill que só existe no cliente.** O Koine guarda a skill que você cria na pasta de configuração, mas ela pode existir só na pasta do cliente. Quem salva só a pasta do Koine e reinstala **perde** essas skills: a reinstalação traz só as `kn-*`. O script leva a pasta de skills de cada cliente.
+
+**A skill que é link.** Muita skill é um link para uma pasta que fica em outro lugar. Copiar o link não guarda a skill: o `rclone` avisa que não segue o link e pula, e uma cópia que preserva o link devolve um atalho quebrado. O script copia o **conteúdo**. Na restauração ela volta como pasta de verdade, uma cópia que deixa de acompanhar a fonte.
+
+**O banco do Paseo em uso.** O banco tem um log de escrita (`paseo.db-wal`). Copiar só o arquivo `paseo.db` com o Paseo rodando leva menos linhas do que o banco tem: na prova deste guia, 100 de 150. Copiar a pasta inteira, sem ninguém escrevendo, sai boa. Com escrita durante a cópia pode sair torta, e a sorte decide. O script usa a cópia consistente do próprio SQLite e deixa de fora os três arquivos vivos (`paseo.db`, `-wal` e `-shm`), levando só a cópia pronta.
+
+## 6. Segredo
+
+A configuração do cliente e a do Paseo podem trazer credencial. Todo backup que **sai da máquina** vai cifrado.
+
+O exemplo usa o `rclone` com uma camada de cifra sobre uma pasta **própria** do destino. Crie o destino do jeito do seu provedor (o `rclone config` guia). Depois, a cifra:
+
+```bash
+rclone config create koine-cifrado crypt remote=SEU-DESTINO:koine-backup password=SENHA password2=SAL filename_encryption=standard directory_name_encryption=true --obscure
+```
+
+`SEU-DESTINO` é o nome do remoto que você criou. Esta forma foi medida com um destino em pasta local; com o Google Drive como destino ela não foi medida.
+
+**A cifra tem dois segredos: a senha e o sal.** Sem o sal o backup não abre (a resposta é `directory not found`). Guarde os **dois**, em duas cópias, uma delas num cofre de senhas **fora da máquina**.
+
+O que isto **não** cobre:
+
+- A rotina diária guarda a senha na configuração local do `rclone`, então quem tem a sua máquina tem a senha. A cópia fora da máquina serve para restaurar, não para esconder.
+- A configuração do `rclone` não entra no backup que ela mesma cifra.
+- A rotina monta a cópia numa pasta temporária, **em claro**, até o envio acabar. Ela mora no mesmo disco onde os originais já estão em claro, e some no fim.
+- O script **recusa** enviar para um destino que não seja uma camada de cifra (código 5). Para enviar sem cifra de propósito, use `--sem-cifra`.
+- Um remoto cifrado ainda vazio responde `directory not found` no `rclone lsd`. É normal.
+
+## 7. Destino, frequência e rotina
+
+- **Destino:** fora da máquina e **fora de pasta espelhada**. Espelho (Syncthing, pasta sincronizada) não é backup: apagar de um lado apaga do outro.
+- **Frequência:** uma vez por dia. **Retenção:** 30 dias de versões, cada uma numa pasta com a data no nome (`AAAA-MM-DD`). A retenção apaga pelo **nome** da pasta, nunca pela data dos arquivos, e só apaga pasta que é versão deste script.
+- **Volume:** cada versão é uma cópia completa. Trinta versões pesam trinta vezes o tamanho de uma. Só o Paseo passa de 200 MB; confira com `medir`.
+
+Para rodar uma vez:
+
+```bash
+python3 koine_backup.py rotina koine-cifrado:diario
+```
+
+**Agendamento.** O agendador do sistema não lê o seu perfil de shell, e usa um PATH mínimo. Por isso o exemplo leva tudo por caminho absoluto: o Python, o script, o `rclone`, o arquivo de configuração do `rclone` e as variáveis que você tiver definido (`PASEO_HOME`, `XDG_*`). Antes de agendar, rode o `medir` no mesmo ambiente e confira a linha `Paseo:`.
+
+No Linux, com `cron` (`crontab -e`):
+
+```
+15 3 * * * RCLONE_CONFIG=/home/USUARIO/.config/rclone/rclone.conf KOINE_BACKUP_RCLONE=/usr/local/bin/rclone /usr/bin/python3 /home/USUARIO/koine_backup.py rotina koine-cifrado:diario >> /home/USUARIO/koine-backup.log 2>&1
+```
+
+Troque `USUARIO` e os caminhos pelos seus (`command -v rclone` e `command -v python3` mostram os do seu sistema). Medimos a linha com o ambiente mínimo e o `/bin/sh -c` que o `cron` usa; o disparo pelo `cron` em si não foi medido.
+
+No macOS, com `launchd`. Use o Python que o Koine já usa: `head -3 ~/.local/bin/kn-claude` mostra o caminho. O `/usr/bin/python3` do sistema também rodou, mas sem as ferramentas de linha de comando ele abre um diálogo, e o agendador não tem quem o responda. O `rclone` do Homebrew fica em `/opt/homebrew/bin/rclone`, fora do PATH do agendador. Salve como `~/Library/LaunchAgents/com.exemplo.koine-backup.plist` e troque `USUARIO` e os caminhos:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>Label</key><string>com.exemplo.koine-backup</string>
+<key>ProgramArguments</key><array>
+  <string>/opt/homebrew/opt/python@3.12/bin/python3.12</string>
+  <string>/Users/USUARIO/koine_backup.py</string>
+  <string>rotina</string><string>koine-cifrado:diario</string>
+</array>
+<key>EnvironmentVariables</key><dict>
+  <key>HOME</key><string>/Users/USUARIO</string>
+  <key>RCLONE_CONFIG</key><string>/Users/USUARIO/.config/rclone/rclone.conf</string>
+  <key>KOINE_BACKUP_RCLONE</key><string>/opt/homebrew/bin/rclone</string>
+  <key>PATH</key><string>/usr/bin:/bin</string>
+</dict>
+<key>StartCalendarInterval</key><dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>15</integer></dict>
+<key>StandardOutPath</key><string>/Users/USUARIO/koine-backup.log</string>
+<key>StandardErrorPath</key><string>/Users/USUARIO/koine-backup.log</string>
+</dict></plist>
+```
+
+Se você definiu `PASEO_HOME` ou `XDG_*`, acrescente cada uma em `EnvironmentVariables`. Carregue e descarregue assim:
+
+```bash
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.exemplo.koine-backup.plist
+launchctl bootout gui/$(id -u)/com.exemplo.koine-backup
+```
+
+Medimos o plist rodando ao carregar (`RunAtLoad`): a rotina enviou a cópia cifrada e o `launchd` usou o `HOME` do plist. O horário diário (`StartCalendarInterval`) é o campo padrão do `launchd`, mas o disparo no horário não foi medido.
+
+No Windows, com a tarefa agendada. Crie um arquivo `koine-backup.cmd` com as mesmas peças por caminho absoluto:
+
+```
+@echo off
+set KOINE_BACKUP_RCLONE=C:\Users\USUARIO\rclone\rclone.exe
+set RCLONE_CONFIG=C:\Users\USUARIO\.config\rclone\rclone.conf
+"C:\Users\USUARIO\AppData\Local\Programs\Python\Python312\python.exe" C:\Users\USUARIO\koine_backup.py rotina koine-cifrado:diario >> C:\Users\USUARIO\koine-backup.log 2>&1
+```
+
+Se você definiu `PASEO_HOME`, acrescente `set PASEO_HOME=...` antes da última linha. Depois:
+
+```
+schtasks /create /tn koine-backup /sc daily /st 03:15 /tr "C:\Users\USUARIO\koine-backup.cmd"
+```
+
+O `.cmd` rodou direto e funcionou: monta, envia e limpa. A tarefa foi criada e removida, mas o **disparo agendado não foi medido** no Windows: na bancada a conta não tinha o direito de logon em lote, e o `schtasks` avisou "a tarefa está registrada, mas talvez não seja inicializada". Rode `schtasks /run /tn koine-backup` uma vez e confira o `koine-backup.log`. Sem `rclone.exe` o script sai com 127, e com o programa bloqueado por política, com 126 (a cópia local, abaixo, resolve).
+
+**Se o `rclone` não executa.** Algumas empresas bloqueiam o programa (o script sai com 126), e o agendador pode não achá-lo (127). Sem o `rclone`, use a **cópia local**. O script monta a cópia numa pasta com a data no nome. Use um disco externo cifrado pelo sistema (BitLocker, FileVault ou LUKS):
+
+```bash
+python3 koine_backup.py montar /CAMINHO/DO/DISCO/koine-AAAA-MM-DD
+```
+
+O script **não cifra** (o Python não traz cifra). Sem disco cifrado, essa cópia fica em claro. Apagar versões antigas, nesse caminho, é com você.
+
+## 8. Restaurar, e provar que restaurou
+
+Um backup que nunca foi restaurado não está provado. Faça o teste **uma vez**, numa pasta vazia, antes de precisar.
+
+**Antes de restaurar:** feche o Paseo. O script recusa com o Paseo rodando (código 3).
+
+**Em pasta vazia** (um teste, ou depois de perder a configuração):
+
+```bash
+rclone copy koine-cifrado:diario/AAAA-MM-DD ./baixado
+python3 koine_backup.py restaurar ./baixado
+```
+
+Baixe a pasta do **dia**, a que tem `MANIFESTO.json`, e não a pasta `diario` inteira. O script **não sobrescreve** nada que já exista: o que já estava lá fica, e a contagem aparece no fim.
+
+**Em máquina nova: restaure primeiro e instale depois.** Na ordem inversa, o `koine instalar` cria os apelidos e os domínios dele, a restauração não sobrescreve, e os seus se perdem **com mensagem de sucesso**. Na ordem certa o instalador preserva o que veio da restauração e acrescenta o dele. Ele põe o apelido `koine` no `aliases.json` e a linha `agente-default` no arquivo do usuário, com um `.bak` novo. Isso é esperado. Não é falha da restauração. Os passos:
+
+1. Instale o `rclone` e crie a camada de cifra de novo, com a **senha e o sal** (a configuração da máquina antiga não existe aqui).
+2. Baixe a pasta do dia e rode `restaurar`.
+3. Rode o `koine instalar`.
+4. Confira.
+
+**Os códigos de saída do `restaurar`:**
+
+| Código | O que houve | O que fazer |
+|---|---|---|
+| 0 | restaurou | conferir |
+| 2 | a pasta não tem `MANIFESTO.json` | baixe a pasta do dia, não a pasta pai |
+| 3 | o Paseo está rodando | feche o Paseo |
+| 4 | o Paseo desta máquina já tem **outra identidade** | nada foi restaurado. Se é isso que você quer, **mova** a pasta do Paseo para outro nome (não apague) e rode de novo. Só use a identidade do backup se a máquina antiga saiu de uso: duas máquinas com a mesma identidade disputam o pareamento dos aparelhos |
+| 6 | parte do destino é link (no Windows, também junção) | o que ficaria atrás do link **não** foi escrito; restaure direto na pasta para onde o link aponta |
+
+Com a mesma identidade e só o banco diferente (o Paseo seguiu gravando), o script **mantém** o banco da máquina, restaura o resto e avisa. Para trocar pelo banco do backup, mova a pasta do Paseo e rode de novo.
+
+O `restaurar` lista, no fim, de onde veio cada pasta passada com `--tambem`: devolva-as à mão.
+
+**Depois de restaurar, confira:**
+
+- as chaves e credenciais do Paseo voltam com permissão 600 (no Linux e no macOS o script a fecha, porque o `rclone` as devolve abertas). Os `hooks` do Claude Code perdem o bit de execução no caminho pelo `rclone`: devolva com `chmod +x` em cada um.
+- o banco íntegro: `python3 -c "import sqlite3; c=sqlite3.connect('PASTA-DO-PASEO/paseo.db'); print(c.execute('pragma integrity_check').fetchone()[0])"` deve dizer `ok`.
+- os seus arquivos: compare um por um com a origem (`shasum -a 256 arquivo` no Linux e no macOS).
+- `koine validar PASTA-DO-PROJETO` (sempre com a pasta): sem achado novo.
+
+No Windows, `certutil -hashfile ARQUIVO SHA256` dá o hash (medido: igual nos dois lados). O script **não mexe em permissão** no Windows: o arquivo restaurado herda a da pasta onde cai. Confira com `icacls ARQUIVO` que só você e o sistema têm acesso à pasta do Paseo.
+
+Reveja também a configuração global do cliente, que carrega estado da máquina (caminhos absolutos, conta).
+
+## 9. Higiene das cópias `.bak`
+
+O Koine deixa cópias `.bak` do arquivo do usuário sempre que o reescreve. Elas crescem sem limite. Rode depois de um backup concluído:
+
+```bash
+python3 koine_backup.py bak
+```
+
+Sem `--apagar` o comando só **mostra** o que apagaria. O script só toca as cópias do arquivo do usuário, não as de outros arquivos nem as do Paseo.
+
+A regra: sai só a cópia **velha pelas duas réguas**. Ficam as 3 de maior número no fim do nome (`.bak.5`, `.bak.4`, ...) e as 3 mais novas pela data. O motivo: depois de uma limpeza, o Koine volta a gravar no primeiro nome livre. O `.bak` simples passa a ser a cópia **mais nova**, e nenhuma régua sozinha a reconhece. Por isso podem sobrar mais de três. Cópias de nome `.bak-TEXTO` têm a própria régua (as 3 de maior texto). Para apagar de fato: `python3 koine_backup.py bak --apagar`.
+
+## 10. Se algo der errado
+
+| Sintoma | Causa | O que fazer |
+|---|---|---|
+| código 2 no `montar` | a pasta de destino não está vazia | use uma pasta nova |
+| código 2 no `restaurar` | pasta sem `MANIFESTO.json` | baixe `diario/AAAA-MM-DD`, não `diario` |
+| código 2 no `bak` | não achou um único arquivo do usuário | a pasta de configuração tem mais de um `.md` fora o `ambiente.md`, ou nenhum |
+| código 3 | Paseo rodando | feche o Paseo |
+| código 4 | outra identidade do Paseo na máquina | seção 8 |
+| código 5 | destino que não é camada de cifra | crie a cifra (seção 6) |
+| código 6 | destino atrás de link | seção 8 |
+| código 126 | o sistema não deixou executar o `rclone` | cópia local (seção 7) |
+| código 127 | o script não achou o `rclone` | informe o caminho completo em `KOINE_BACKUP_RCLONE` |
+| `rclone … saiu com N` | o código N é do `rclone`, não do script | leia a mensagem do `rclone` |
+| `directory not found` ao abrir o backup | senha errada, sal ausente ou pasta errada | confira os **dois** segredos e o nome da pasta |
+| `AVISO: a pasta … não existe` | você mudou a pasta por variável de ambiente e o agendador não a recebeu | passe a variável no agendamento |
+
+## Veja também
+
+- [Corrigir uma instalação que usa a memória da ferramenta](corrigir-instalacao-com-memoria-da-ferramenta.md)
+- [Onde o agente grava o que aprende](onde-o-agente-grava-o-que-aprende.md)
+- [Referência do Paseo](../referencias/paseo.md), sobre a identidade
+- [Publicar uma release](publicar-release.md), sobre conferir os caminhos

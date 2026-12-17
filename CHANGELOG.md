@@ -34,6 +34,15 @@ ADR da decisão.
 
 ## [0.20.2] — 2026-10-07
 
+### Adicionado — guia de backup do Koine, do Paseo e das skills
+
+O guia [Fazer o backup do Koine](docs/guias/fazer-backup-do-koine.md) diz o que
+perder, o que guardar, onde, de quanto em quanto tempo e como restaurar e provar
+que restaurou. Traz um script de Python (o guia é a fonte dele; não é comando do
+Koine) que mede, monta, envia cifrado, restaura e limpa as cópias `.bak`. Cobre
+três casos que enganam: a skill de usuário que só existe na pasta do cliente, a
+skill que é link e o banco do Paseo em uso.
+
 ### Corrigido — `/kn-17-trata-erro` encerrava em casos do catálogo cuja causa está em aberto
 
 A skill mandava aplicar o remédio de uma entrada do catálogo e parar. Uma

@@ -53,6 +53,10 @@ koine validar <pasta-de-trabalho>
 
 Sem nada a corrigir, o comando diz `Frontmatter: nenhum problema encontrado.` Se existir memória da ferramenta no projeto, ele acrescenta uma seção `Memória da ferramenta:` com o caminho. Essa seção só informa: não muda o resultado do comando.
 
+## Guardar o que o agente aprendeu
+
+O que o agente grava vive em arquivos seus. O guia [Fazer o backup do Koine](fazer-backup-do-koine.md) diz como guardá-los fora da máquina e restaurá-los.
+
 ## Se o agente gravou no lugar errado
 
 1. Abra o arquivo onde o dado deveria estar e confira se ele já está lá.
