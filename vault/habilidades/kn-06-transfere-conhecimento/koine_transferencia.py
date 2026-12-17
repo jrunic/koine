@@ -7,7 +7,7 @@ Origem (a pessoa que passa os projetos):
 Destino (a pessoa que recebe):
   python3 koine_transferencia.py receber PACOTE.zip PASTA_DE_RECEBIMENTO [--versao-koine X.Y.Z]
   python3 koine_transferencia.py conferir PASTA_DE_RECEBIMENTO [--versao-koine X.Y.Z]
-  python3 koine_transferencia.py colisoes PASTA_DE_RECEBIMENTO [--projetos PASTA_BASE]
+  python3 koine_transferencia.py colisoes PASTA_DE_RECEBIMENTO [--projetos PASTA_BASE] [--depois]
   python3 koine_transferencia.py acrescimo ANTES DEPOIS
 
 Códigos de saída: 0 ok; 1 `colisoes` achou o que tratar; 2 entrada inválida; 3 há memória da ferramenta;
@@ -767,7 +767,7 @@ def cmd_conferir_pasta(pasta, versao_koine):
     return 0
 
 
-def colisoes(h, pasta, projetos_base):
+def colisoes(h, pasta, projetos_base, depois=False):
     pasta = Path(pasta)
     try:
         manifesto = json.loads((pasta / "MANIFESTO.json").read_text(encoding="utf-8"))
@@ -786,7 +786,7 @@ def colisoes(h, pasta, projetos_base):
         extra = pasta / "extraidos" / f"transferencia-{origem}-escopo-{p['escopo']}.md"
         if not esc.is_file():
             ap("escopo-ausente", f"{p['nome']}: o escopo {p['escopo']} não existe no destino; crie a partir de {extra.name if extra.is_file() else 'o roteiro'}")
-        elif extra.is_file():
+        elif extra.is_file() and not depois:
             atual = frontmatter(lido(esc)).get("pasta-referencias", "")
             vindo = frontmatter(lido(extra)).get("pasta-referencias", "")
             if atual and vindo and atual != vindo:
@@ -797,17 +797,22 @@ def colisoes(h, pasta, projetos_base):
                 ap("dominio-ausente", f"{p['nome']}: o domínio {d} não existe no destino")
         if p.get("agente") and not (config / "agentes" / f"{p['agente']}.md").is_file() and p["agente"] != "hermes":
             ap("agente-ausente", f"{p['nome']}: o agente {p['agente']} não existe no destino (pelo Paseo a sessão abriria com o Hermes, sem erro)")
-        if projetos_base and (Path(projetos_base) / p["nome"]).exists():
+        if projetos_base and not depois and (Path(projetos_base) / p["nome"]).exists():
             ap("pasta-ja-existe", f"{p['nome']}: já existe uma pasta com esse nome em {projetos_base}")
     for s in manifesto.get("skills", []):
-        existentes = [str(b / s) for b in [config / "habilidades"] + [h / rel for rel in SKILLS.values()] if (b / s).exists()]
+        existentes = [] if depois else [str(b / s) for b in [config / "habilidades"] + [h / rel for rel in SKILLS.values()] if (b / s).exists()]
         if existentes:
             ap("skill-homonima", f"a skill {s} já existe no destino ({existentes[0]}); decida com o dono, não sobrescreva")
     origem_home = manifesto.get("home-da-origem", "")
     for e in manifesto.get("arquivos", []):
         if not e["caminho"].endswith(".md") or e["classe"] not in ("pasta", "extraido", "skill", "referencia"):
             continue
-        texto = lido(pasta / e["caminho"])
+        rotulo = e["caminho"]
+        texto = lido(pasta / rotulo)
+        if depois and projetos_base and rotulo.startswith("projetos/") and rotulo.endswith("/CONTEXTO.md"):
+            criado = Path(projetos_base) / rotulo[len("projetos/"):]
+            if criado.is_file():
+                texto = lido(criado)          # depois de tratar: o arquivo que ficou no destino, não o do pacote
         for n, linha in enumerate(texto.splitlines(), 1):
             if origem_home and origem_home in linha:
                 ap("caminho-da-origem", f"{e['caminho']}:{n}")
@@ -848,7 +853,7 @@ def main(argv=None):
     m.add_argument("--decisoes", required=True); m.add_argument("pastas", nargs="+")
     r = sub.add_parser("receber"); r.add_argument("pacote"); r.add_argument("pasta"); r.add_argument("--versao-koine")
     c = sub.add_parser("conferir"); c.add_argument("pasta"); c.add_argument("--versao-koine")
-    o = sub.add_parser("colisoes"); o.add_argument("pasta"); o.add_argument("--projetos")
+    o = sub.add_parser("colisoes"); o.add_argument("pasta"); o.add_argument("--projetos"); o.add_argument("--depois", action="store_true")
     a = sub.add_parser("acrescimo"); a.add_argument("antes"); a.add_argument("depois")
     args = p.parse_args(argv)
     h = casa()
@@ -861,7 +866,7 @@ def main(argv=None):
     if args.cmd == "conferir":
         return cmd_conferir_pasta(args.pasta, args.versao_koine)
     if args.cmd == "colisoes":
-        return colisoes(h, args.pasta, args.projetos)
+        return colisoes(h, args.pasta, args.projetos, args.depois)
     return acrescimo(args.antes, args.depois)
 
 

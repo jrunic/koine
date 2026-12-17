@@ -106,7 +106,7 @@ def cria_origem(base, com_git=True, repo_maior=False, com_links=True):
     return h, proj, cron
 
 
-def cria_destino(base):
+def cria_destino(base, homonimos=False):
     base = Path(base)
     h = base / "destino"
     cfg = h / ".config/koine"
@@ -116,4 +116,8 @@ def cria_destino(base):
         "---\nnome: Ciclana\nagente-default: agente-destino\n---\nprefere respostas curtas\n")
     (cfg / "ambiente/ambiente.md").write_text("ambiente do destino\n")
     (cfg / "agentes/agente-destino.md").write_text("agente do destino\n")
+    if homonimos:       # o que colide: uma skill e um escopo do dono do destino com o mesmo nome dos do pacote
+        (cfg / "habilidades/minha-skill").mkdir(parents=True)
+        (cfg / "habilidades/minha-skill/SKILL.md").write_text("skill do dono do destino, outro assunto\n")
+        (cfg / "escopos/exemplo.md").write_text("---\npasta-referencias: home:outras-refs\n---\n")
     return h

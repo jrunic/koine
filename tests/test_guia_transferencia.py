@@ -724,3 +724,39 @@ def test_montar_mostra_o_manifesto_legivel_e_nao_avisa_de_versao(script, tmp_pat
                    "Nunca vai:"):
         assert trecho in r.stdout, trecho
     assert "AVISO" not in r.stderr            # a autoconferência do próprio montar não cobra a versão do Koine
+
+
+# ---- achados do leitor de destino, rodada 1 (17/12/2026): conferência final de `colisoes --depois` ------------------
+
+def test_colisoes_depois_confere_o_estado_do_destino_e_fecha_limpo(script, tmp_path):
+    d, rec = _recebido(script, tmp_path)
+    cfg = d / ".config/koine"
+    r = kt(script, d, "colisoes", str(rec), "--projetos", str(d / "projetos"), "--depois")
+    assert r.returncode == 1 and "escopo-ausente" in r.stdout and "caminho-da-origem" in r.stdout
+    (cfg / "escopos/exemplo.md").write_text("---\npasta-referencias: home:refs-d\n---\n")   # outra pasta, de propósito
+    (cfg / "dominios/dominio-exemplo.md").write_text("x")
+    (cfg / "agentes/agente-exemplo.md").write_text("x")
+    (cfg / "habilidades/minha-skill").mkdir(parents=True)                                    # a skill instalada
+    (cfg / "habilidades/minha-skill/SKILL.md").write_text("x")
+    novo = d / "projetos/proj1"
+    novo.mkdir(parents=True)
+    (novo / "CONTEXTO.md").write_text("---\nescopo: exemplo\ndominios: [dominio-exemplo]\nagente: agente-exemplo\n---\nlimpo\n")
+    r = kt(script, d, "colisoes", str(rec), "--projetos", str(d / "projetos"), "--depois")
+    assert r.returncode == 0, r.stdout
+    # sem --depois o mesmo estado ainda acusa (a pasta existe, a skill existe, o escopo tem outra referência)
+    r = kt(script, d, "colisoes", str(rec), "--projetos", str(d / "projetos"))
+    assert r.returncode == 1 and "pasta-ja-existe" in r.stdout
+
+
+def test_colisoes_depois_acusa_o_que_ainda_cita_a_origem_na_pasta_criada(script, tmp_path):
+    d, rec = _recebido(script, tmp_path)
+    cfg = d / ".config/koine"
+    (cfg / "escopos/exemplo.md").write_text("---\npasta-referencias: home:refs-d\n---\n")
+    (cfg / "dominios/dominio-exemplo.md").write_text("x")
+    (cfg / "agentes/agente-exemplo.md").write_text("x")
+    novo = d / "projetos/proj1"
+    novo.mkdir(parents=True)
+    (novo / "CONTEXTO.md").write_text("---\nescopo: exemplo\n---\nrotina no cron toda segunda; use a conta de serviço\n")
+    r = kt(script, d, "colisoes", str(rec), "--projetos", str(d / "projetos"), "--depois")
+    assert r.returncode == 1
+    assert "agendamento-citado: projetos/proj1/CONTEXTO.md" in r.stdout and "conta-ou-credencial-citada" in r.stdout
