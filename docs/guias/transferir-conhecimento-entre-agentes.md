@@ -393,11 +393,15 @@ def achados_do_que_ficou_de_fora(item, fora):
 
 def varrer_historico(item, pasta):
     """Varre o histórico do git da pasta (linhas acrescentadas ou removidas). Devolve (achados, aviso)."""
-    if not os.path.exists(os.path.join(pasta, ".git")):
+    raiz = raiz_git(pasta)
+    if not os.path.exists(os.path.join(raiz, ".git")):
         return [], None
+    comando = ["git", "-C", raiz, "log", "--all", "-p", "--no-color", "--format=commit %h"]
+    rel = os.path.relpath(os.path.realpath(pasta), raiz)
+    if rel != ".":
+        comando += ["--", rel]          # repositório maior: só o que toca a pasta do projeto
     try:
-        r = subprocess.run(["git", "-C", pasta, "log", "--all", "-p", "--no-color", "--format=commit %h"],
-                           capture_output=True, text=True, errors="replace", timeout=120)
+        r = subprocess.run(comando, capture_output=True, text=True, errors="replace", timeout=120)
     except (OSError, subprocess.TimeoutExpired):
         return [], f"{item}: histórico do git NÃO varrido (git ausente ou lento)"
     if r.returncode != 0:

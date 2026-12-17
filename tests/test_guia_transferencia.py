@@ -564,6 +564,8 @@ def test_repositorio_maior_divide_a_memoria_e_o_fato_da_pasta_que_fica_nao_vai(s
     m = inv["memoria"][0]
     assert m["divide-com-o-repositorio"] is True and "irma.md" in m["arquivos"]
     assert "divide a memória dele" in saida
+    # o histórico do repositório MAIOR também é varrido, só no que toca a pasta do projeto
+    assert any(a["onde"] == "historico" and a["regra"] == "cpf" for a in inv["achados"])
     dec = _decisoes(tmp_path, proj, h, inv)
     assert _monta(script, tmp_path, h, proj, cron, dec).returncode == 3
     shutil.rmtree(h / ".claude/projects")           # a dona migra a memória inteira (guia de correção)
