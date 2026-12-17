@@ -2,7 +2,7 @@
 id: 202612171701
 projeto: koine
 tipo: guia
-status: rascunho
+status: ativo
 escopo: repo:koine
 plataforma: "*"
 descricao: "Guia para quem usa Koine — levar o que um agente sabe de alguns projetos para o agente de outra pessoa, com a decisão da dona item a item, a memória da ferramenta migrada e o pacote conferido por manifesto"
