@@ -78,6 +78,8 @@ def cria_origem(base, com_git=True, repo_maior=False, com_links=True):
     if repo_maior:
         (raiz / "irma").mkdir()
         (raiz / "irma/dado.md").write_text("pasta que fica\n")
+        (raiz / "irma/CONTEXTO.md").write_text(
+            "---\nescopo: exemplo\ndominios: [dominio-exemplo]\nagente: agente-exemplo\n---\ncontexto da pasta irmã\n")
     if com_git:
         dono = raiz if repo_maior else proj
         git(dono, "init", "-q")

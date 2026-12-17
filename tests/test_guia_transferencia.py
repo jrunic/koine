@@ -708,3 +708,19 @@ def test_sem_a_versao_o_aviso_diz_que_nao_conferiu(script, tmp_path):
     d = cria_destino(tmp_path)
     r = kt(script, d, "receber", str(zp), str(d / "recebimento"))
     assert r.returncode == 0 and "versão do Koine não foi conferida" in r.stderr
+
+
+# ---- achados do leitor independente, rodada 1 de origem (17/12/2026) ---------------------------------------------
+
+def test_montar_mostra_o_manifesto_legivel_e_nao_avisa_de_versao(script, tmp_path):
+    h, proj, cron = cria_origem(tmp_path)
+    _sem_memoria(h, proj)
+    inv, _ = inventario(script, h, proj, cron)
+    dec = _decisoes(tmp_path, proj, h, inv)
+    r = _monta(script, tmp_path, h, proj, cron, dec)
+    assert r.returncode == 0, r.stderr
+    for trecho in ("Vai no pacote:", "projetos/proj1/contato.md", "extraidos/transferencia-origem-teste-usuario.md",
+                   "ROTEIRO.md", "Ficou de fora:", "bak: proj1/CONTEXTO.md.bak", "link: proj1/atalho.md", "Rotinas que continuam na origem:",
+                   "Nunca vai:"):
+        assert trecho in r.stdout, trecho
+    assert "AVISO" not in r.stderr            # a autoconferência do próprio montar não cobra a versão do Koine

@@ -657,21 +657,43 @@ def montar(h, destino, origem, decisoes_arq, pastas):
     with tempfile.TemporaryDirectory(prefix="koine-transf-") as tmp:
         with zipfile.ZipFile(zpath) as z:
             z.extractall(tmp)
-        problemas = conferir_pasta(Path(tmp), None)
+        problemas = conferir_pasta(Path(tmp), None, avisar=False)
     if problemas:
         for p in problemas:
             print(f"ERRO: o pacote recém-montado não confere: {p}", file=sys.stderr)
         return 6
-    print(f"Pacote: {zpath}\nArquivos: {len(entradas)}; ficaram de fora: {len(inv['fora'])}; "
-          f"rotinas não transferidas: {len(inv['rotinas'])}")
+    print(f"Pacote: {zpath}")
+    mostrar_manifesto(manifesto)
     return 0
+
+
+def mostrar_manifesto(m):
+    """O que a dona lê antes do envio: o que vai, o que ficou de fora e por quê, e o que nunca vai."""
+    print(f"\nManifesto (origem {m['origem']}, versão mínima do Koine {m['versao-minima']}):")
+    print("Vai no pacote:")
+    for e in m["arquivos"]:
+        dec = ", ".join(f"{d['regra']}={d['decisao']}" for d in e["decisoes"])
+        print(f"  [{e['classe']}] {e['caminho']}" + (f"  (decisão da dona: {dec})" if dec else ""))
+    print("Ficou de fora:")
+    for f in m["fora"]:
+        print(f"  {f['motivo']}: {f['item']}/{f['arquivo']}")
+    if not m["fora"]:
+        print("  (nada)")
+    print("Rotinas que continuam na origem:")
+    for r in m["rotinas-nao-transferidas"]:
+        print(f"  {r['fonte']}: {r['onde']}")
+    if not m["rotinas-nao-transferidas"]:
+        print("  (nenhuma achada)")
+    print("Nunca vai:")
+    for n in m["nao-transferido"]:
+        print(f"  {n}")
 
 
 def _versao(v):
     return tuple(int(x) for x in re.findall(r"\d+", v)[:3])
 
 
-def conferir_pasta(pasta, versao_koine):
+def conferir_pasta(pasta, versao_koine, avisar=True):
     """Lista de problemas (vazia = confere): arquivo corrompido, faltando, a mais, manifesto ilegível ou versão menor."""
     mf = pasta / "MANIFESTO.json"
     try:
@@ -697,7 +719,9 @@ def conferir_pasta(pasta, versao_koine):
         problemas.append(f"a mais (não está no manifesto): {extra}")
     minima = manifesto.get("versao-minima", VERSAO_MINIMA)
     if not versao_koine:
-        print(f"AVISO: a versão do Koine não foi conferida (passe --versao-koine; a mínima é {minima}).", file=sys.stderr)
+        if avisar:
+            print(f"AVISO: a versão do Koine não foi conferida (passe --versao-koine; a mínima é {minima}).",
+                  file=sys.stderr)
     elif _versao(versao_koine) < _versao(minima):
         problemas.append(f"versão do Koine {versao_koine} é menor que a mínima {minima}: atualize antes")
     return problemas

@@ -54,6 +54,8 @@ Abra um workspace novo, com um agente dedicado só a transferir, e invoque `/kn-
 
 **Passo 2. Memória da ferramenta.** Rode `koine validar <pasta>` em cada projeto. Se a seção `Memória da ferramenta:` aparecer, migre **antes** de seguir, pelo guia [Corrigir uma instalação que usa a memória da ferramenta](corrigir-instalacao-com-memoria-da-ferramenta.md). Atenção ao efeito: a memória é do **projeto** (a raiz do git), e a migração move a memória inteira. Os projetos que **ficam** com você também perdem a memória da ferramenta e ganham a trava, e cada fato deles precisa ir para o lugar certo antes. O script recusa montar o pacote enquanto houver memória (código 3).
 
+Se o fato precisa ir para o `CONTEXTO.md` de uma pasta que ainda não tem um (por exemplo, uma pasta do mesmo repositório que fica com você), crie esse `CONTEXTO.md` antes, com a `/kn-02-mantem-catalogo` (fluxo de contexto de pasta): gravar "por acréscimo" supõe que o arquivo existe, e uma pasta sem ficha não abre direito no Koine.
+
 **Passo 3. Inventário.**
 
 ```bash
@@ -76,7 +78,15 @@ O arquivo de decisões é um JSON:
 }
 ```
 
-**Passo 5. Escreva os extraídos.** O agente escreve, e você valida, um arquivo por assunto, só com o que os projetos precisam. Monte-os numa pasta **fora** de três lugares: a pasta de configuração do Koine (um `.md` solto na raiz dela vira um segundo arquivo de usuário e **toda** sessão deixa de abrir), a pasta de agentes (viraria agente) e a pasta-referências (entraria no índice). O script recusa os três (código 5).
+**Passo 5. Escreva os extraídos.** O agente escreve, e você valida, um arquivo por assunto, só com o que os projetos precisam. O extraído do escopo é um arquivo com a ficha no topo, entre duas linhas `---`, e o campo `pasta-referencias:` com o caminho no formato do Koine (`home:` mais a pasta, a partir da sua pasta pessoal; o destino a ajusta para a dele):
+
+```
+---
+pasta-referencias: home:referencias
+---
+```
+
+O do domínio e os demais podem ser texto livre. Monte-os numa pasta **fora** de três lugares: a pasta de configuração do Koine (um `.md` solto na raiz dela vira um segundo arquivo de usuário e **toda** sessão deixa de abrir), a pasta de agentes (viraria agente) e a pasta-referências (entraria no índice). O script recusa os três (código 5).
 
 **Passo 6. Escreva o roteiro.** O `ROTEIRO.md` é para quem recebe: o contexto da tarefa, a lista de projetos, a lista de cada arquivo adicional (o manifesto) e os passos da seção 4. Ele vai dentro do pacote, e o script o varre como os demais arquivos: **não ponha nele dado de ninguém nem caminho da sua máquina**.
 
@@ -86,7 +96,7 @@ O arquivo de decisões é um JSON:
 python3 koine_transferencia.py montar PASTA_NOVA --origem NOME --decisoes decisoes.json PASTA_DO_PROJETO [OUTRA_PASTA ...]
 ```
 
-`NOME` é um nome curto da origem, em minúsculas, que entra nos nomes dos extraídos. O comando varre também os extraídos, o roteiro e as skills que vão: se achar dado, recusa (código 4) com o código do achado, e você decide como no passo 4. Monta um `.zip` e o `MANIFESTO.json` dentro dele, e se confere sozinho. **Mostre o manifesto à dona antes do envio.**
+Em `skills`, ponha só as que vão (`"vai"`); as que não estão ali ficam de fora e o manifesto as lista como não levadas. `NOME` é um nome curto da origem, em minúsculas, que entra nos nomes dos extraídos. O comando varre também os extraídos, o roteiro e as skills que vão: se achar dado, recusa (código 4) com o código do achado, e você decide como no passo 4. Monta um `.zip` e o `MANIFESTO.json` dentro dele, e se confere sozinho. No fim ele **imprime o manifesto** em texto: o que vai (com a classe e a decisão de cada arquivo), o que ficou de fora e por quê, as rotinas que continuam na origem e o que nunca vai. **Leia isso com a dona antes do envio.** (O `MANIFESTO.json` completo está dentro do `.zip`, que qualquer descompactador abre.)
 
 **Passo 8. Envie.** O canal é escolha da dona. Se ficou algo sensível marcado `vai`, cifre o arquivo e mande a senha por **outro** canal. O script não cifra: use uma ferramenta sua (por exemplo, o 7-Zip com senha, formato 7z, que cifra com AES-256; este guia não mediu a ferramenta) ou a cifra do cliente de backup descrita no guia de backup.
 
@@ -823,21 +833,43 @@ def montar(h, destino, origem, decisoes_arq, pastas):
     with tempfile.TemporaryDirectory(prefix="koine-transf-") as tmp:
         with zipfile.ZipFile(zpath) as z:
             z.extractall(tmp)
-        problemas = conferir_pasta(Path(tmp), None)
+        problemas = conferir_pasta(Path(tmp), None, avisar=False)
     if problemas:
         for p in problemas:
             print(f"ERRO: o pacote recém-montado não confere: {p}", file=sys.stderr)
         return 6
-    print(f"Pacote: {zpath}\nArquivos: {len(entradas)}; ficaram de fora: {len(inv['fora'])}; "
-          f"rotinas não transferidas: {len(inv['rotinas'])}")
+    print(f"Pacote: {zpath}")
+    mostrar_manifesto(manifesto)
     return 0
+
+
+def mostrar_manifesto(m):
+    """O que a dona lê antes do envio: o que vai, o que ficou de fora e por quê, e o que nunca vai."""
+    print(f"\nManifesto (origem {m['origem']}, versão mínima do Koine {m['versao-minima']}):")
+    print("Vai no pacote:")
+    for e in m["arquivos"]:
+        dec = ", ".join(f"{d['regra']}={d['decisao']}" for d in e["decisoes"])
+        print(f"  [{e['classe']}] {e['caminho']}" + (f"  (decisão da dona: {dec})" if dec else ""))
+    print("Ficou de fora:")
+    for f in m["fora"]:
+        print(f"  {f['motivo']}: {f['item']}/{f['arquivo']}")
+    if not m["fora"]:
+        print("  (nada)")
+    print("Rotinas que continuam na origem:")
+    for r in m["rotinas-nao-transferidas"]:
+        print(f"  {r['fonte']}: {r['onde']}")
+    if not m["rotinas-nao-transferidas"]:
+        print("  (nenhuma achada)")
+    print("Nunca vai:")
+    for n in m["nao-transferido"]:
+        print(f"  {n}")
 
 
 def _versao(v):
     return tuple(int(x) for x in re.findall(r"\d+", v)[:3])
 
 
-def conferir_pasta(pasta, versao_koine):
+def conferir_pasta(pasta, versao_koine, avisar=True):
     """Lista de problemas (vazia = confere): arquivo corrompido, faltando, a mais, manifesto ilegível ou versão menor."""
     mf = pasta / "MANIFESTO.json"
     try:
@@ -863,7 +895,9 @@ def conferir_pasta(pasta, versao_koine):
         problemas.append(f"a mais (não está no manifesto): {extra}")
     minima = manifesto.get("versao-minima", VERSAO_MINIMA)
     if not versao_koine:
-        print(f"AVISO: a versão do Koine não foi conferida (passe --versao-koine; a mínima é {minima}).", file=sys.stderr)
+        if avisar:
+            print(f"AVISO: a versão do Koine não foi conferida (passe --versao-koine; a mínima é {minima}).",
+                  file=sys.stderr)
     elif _versao(versao_koine) < _versao(minima):
         problemas.append(f"versão do Koine {versao_koine} é menor que a mínima {minima}: atualize antes")
     return problemas
