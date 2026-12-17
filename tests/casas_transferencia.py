@@ -47,7 +47,7 @@ def cria_origem(base, com_git=True, repo_maior=False, com_links=True):
     (cfg / "agentes/agente-exemplo.md").write_text("agente sintético\n")
     (cfg / "dominios/dominio-exemplo.md").write_text("domínio sintético\n")
     (cfg / "escopos/exemplo.md").write_text("---\npasta-referencias: home:refs\n---\n")
-    (cfg / "habilidades/minha-skill/SKILL.md").write_text("---\nname: minha-skill\norigem: usuario\n---\nfaz algo\n")
+    (cfg / "habilidades/minha-skill/SKILL.md").write_text("---\nname: minha-skill\ndescription: Arquiva e-mail de notificação e cria tarefa para o que pede resposta\norigem: usuario\n---\nfaz algo\n")
     (cfg / "habilidades/skill-nao-citada/SKILL.md").write_text("outra skill\n")
     (cfg / "habilidades/skill-com-chave/SKILL.md").write_text(f"usa a chave {CHAVE}\n")
     refs = h / "refs"
