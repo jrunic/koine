@@ -126,9 +126,9 @@ Cada linha é um item a tratar **com o dono**:
 
 | Apontamento | O que fazer |
 |---|---|
-| `escopo-ausente` | crie o escopo com a `/kn-02-mantem-catalogo` (fluxo de escopo), usando o extraído como material e apontando para a **sua** pasta-referências |
+| `escopo-ausente` | crie o escopo com a `/kn-02-mantem-catalogo` (fluxo de escopo), usando o extraído como material e apontando para a **sua** pasta-referências; sem a skill, grave o arquivo `escopos/<nome>.md` na pasta de configuração do Koine com a ficha do extraído (`pasta-referencias:` com a **sua** pasta) |
 | `escopo-homonimo-outra-referencia` | já existe um escopo com esse nome e outra pasta-referências: ou use outro nome no `CONTEXTO.md`, ou decida com o dono, porque o projeto abriria com as referências erradas, sem aviso |
-| `dominio-ausente` | crie o domínio com a `/kn-02-mantem-catalogo` (fluxo de domínio), usando o extraído como material |
+| `dominio-ausente` | crie o domínio com a `/kn-02-mantem-catalogo` (fluxo de domínio), usando o extraído como material; sem a skill, grave `dominios/<nome>.md` na pasta de configuração com o texto do extraído |
 | `agente-ausente` | o `CONTEXTO.md` declara um agente que não existe aqui. **Pelo Paseo, inclusive numa rotina agendada, a sessão abre com o Hermes e sem erro**; fora do Paseo e sem terminal, a rotina aborta. Troque pelo agente do dono: `koine definir-agente <nome-do-agente> <pasta-do-projeto>` |
 | `skill-homonima` | nunca sobrescreva; decida com o dono |
 | `pasta-ja-existe` | escolha outro nome ou outro lugar |
@@ -146,7 +146,7 @@ python3 koine_transferencia.py acrescimo ORIGINAL_COPIADO ARQUIVO_EDITADO
 
 O comando recusa o que não for só acréscimo (código 6): linha apagada, linha trocada ou a ficha do topo alterada. Reescrever o arquivo inteiro já levou a ficha do `CONTEXTO.md` junto em instalações reais.
 
-**Passo 6. Skills.** Revise o que cita caminho ou conta da origem e instale só com o aval do dono, nunca por cima de outra. A instalação é pelo próprio Koine: grave o corpo do `SKILL.md` (sem a ficha do topo) num arquivo e rode `koine criar-habilidade <nome> --descricao "<a do SKILL.md>" --corpo <arquivo>`. Ele grava na pasta de skills do usuário, distribui para os clientes detectados e **recusa** um nome que já existe, que é o que se quer. Ele leva só o `SKILL.md`: se a skill tem outros arquivos, copie-os à mão para a pasta que o comando criou.
+**Passo 6. Skills.** Revise o que cita caminho ou conta da origem e instale só com o aval do dono, nunca por cima de outra. A instalação é pelo próprio Koine: grave o corpo do `SKILL.md` (sem a ficha do topo) num arquivo e rode `koine criar-habilidade <nome> --descricao "<a do SKILL.md>" --corpo <arquivo>` (se o `SKILL.md` não trouxer `description`, escreva uma linha que diga para que a skill serve e confirme com o dono). Ele grava na pasta de skills do usuário, distribui para os clientes detectados e **recusa** um nome que já existe, que é o que se quer. Ele leva só o `SKILL.md`: se a skill tem outros arquivos, copie-os à mão para a pasta que o comando criou.
 
 **Passo 7. Confira.** `koine validar <pasta>` em cada projeto, sem achado; rode de novo `colisoes PASTA_DE_RECEBIMENTO --projetos PASTA_ONDE_FICARAM --depois`: com `--depois` ele olha o `CONTEXTO.md` **que ficou no destino** (e não o do pacote) e não cobra a pasta e a skill que você acabou de criar; a saída tem de ser "Nenhuma colisão nem item a tratar". Abra uma sessão em cada projeto pelo canal que o dono usa (terminal ou Paseo) e confirme que o agente certo respondeu.
 
