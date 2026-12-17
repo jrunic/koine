@@ -20,7 +20,7 @@ O guia traz um script de Python, na seção 4. Ele **não é um comando do Koine
 
 O Claude Code guarda uma memória própria por projeto, fora do que o Koine conhece. Ela **não entra neste backup e não se restaura**. Se existir, leve o que importa para os arquivos do Koine **antes** do primeiro backup.
 
-Confira com `koine validar <pasta-do-projeto>`: a seção "Memória da ferramenta" lista o que existe. Essa seção chega na versão 0.21.0 do Koine; em versão anterior, olhe à mão a pasta `memory` dentro de `projects` no diretório do Claude Code. Havendo memória, siga o guia [Corrigir uma instalação que usa a memória da ferramenta](corrigir-instalacao-com-memoria-da-ferramenta.md).
+Confira com `koine validar <pasta-do-projeto>`: a seção "Memória da ferramenta" lista o que existe. Se ela não aparece, não há memória a levar. Essa seção chega na versão 0.21.0 do Koine; em versão anterior, olhe à mão a pasta `memory` dentro de `projects` no diretório do Claude Code. Havendo memória, siga o guia [Corrigir uma instalação que usa a memória da ferramenta](corrigir-instalacao-com-memoria-da-ferramenta.md).
 
 ## 2. O que se perde sem backup
 
@@ -58,7 +58,7 @@ As variáveis `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME` e `PASEO_HOME
 
 ## 3. Meça a sua máquina
 
-Primeiro veja o que você tem e quanto pesa. Salve o script desta seção como `koine_backup.py` numa pasta sua e rode:
+Primeiro veja o que você tem e quanto pesa. Salve o script da seção 4 como `koine_backup.py` numa pasta sua e rode, de dentro dessa pasta:
 
 ```bash
 python3 koine_backup.py medir
@@ -71,10 +71,10 @@ No Windows, use `py koine_backup.py medir`. O comando só lê. Mostra cada pasta
 Salve como `koine_backup.py`. Os comandos são:
 
 - `medir`: o que você tem.
-- `montar DESTINO [--tambem PASTA]`: monta uma cópia numa pasta nova e vazia.
-- `rotina REMOTO`: monta numa pasta temporária, envia e limpa. É o que se agenda.
-- `enviar PASTA REMOTO [--dias 30]`: envia uma cópia já montada e apaga as versões com mais de 30 dias.
-- `restaurar PASTA [--home PASTA]`: devolve a cópia para o lugar.
+- `montar DESTINO [--tambem PASTA]`: monta uma cópia numa pasta nova e vazia. `--tambem` pode repetir.
+- `rotina REMOTO [--dias 30] [--tambem PASTA] [--sem-cifra]`: monta numa pasta temporária, envia e limpa. É o que se agenda.
+- `enviar PASTA REMOTO [--dias 30] [--sem-cifra]`: envia uma cópia já montada e apaga as versões com mais de 30 dias.
+- `restaurar PASTA [--home PASTA]`: devolve a cópia para o lugar. Sem `--home`, é o seu HOME.
 - `bak [--apagar]`: limpa as cópias `.bak` do arquivo do usuário.
 
 ```python
@@ -572,13 +572,19 @@ if __name__ == "__main__":
 
 A configuração do cliente e a do Paseo podem trazer credencial. Todo backup que **sai da máquina** vai cifrado.
 
-O exemplo usa o `rclone` com uma camada de cifra sobre uma pasta **própria** do destino. Crie o destino do jeito do seu provedor (o `rclone config` guia). Depois, a cifra:
+O exemplo usa o `rclone` com uma camada de cifra sobre uma pasta **própria** do destino. Crie o destino do jeito do seu provedor (o `rclone config` guia). Para um destino em pasta local (como foi medido), a pasta pode ainda não existir:
+
+```bash
+rclone config create destino-local alias remote=/CAMINHO/DA/PASTA
+```
+
+Depois, a cifra:
 
 ```bash
 rclone config create koine-cifrado crypt remote=SEU-DESTINO:koine-backup password=SENHA password2=SAL filename_encryption=standard directory_name_encryption=true --obscure
 ```
 
-`SEU-DESTINO` é o nome do remoto que você criou. Esta forma foi medida com um destino em pasta local; com o Google Drive como destino ela não foi medida.
+`SEU-DESTINO` é o nome do remoto que você criou (`destino-local`, no exemplo acima). Esta forma foi medida com um destino em pasta local; com o Google Drive como destino ela não foi medida.
 
 **A cifra tem dois segredos: a senha e o sal.** Sem o sal o backup não abre (a resposta é `directory not found`). Guarde os **dois**, em duas cópias, uma delas num cofre de senhas **fora da máquina**.
 
@@ -683,6 +689,8 @@ rclone copy koine-cifrado:diario/AAAA-MM-DD ./baixado
 python3 koine_backup.py restaurar ./baixado
 ```
 
+Sem `--home`, o `restaurar` escreve no **seu** HOME e nas variáveis que você tem definidas. **Para testar sem tocar na sua máquina**, restaure numa casa de teste: `python3 koine_backup.py restaurar ./baixado --home ./casa-de-teste`. Com `--home` o script ignora `XDG_*` e `PASEO_HOME` e usa as pastas de dentro dessa casa.
+
 Baixe a pasta do **dia**, a que tem `MANIFESTO.json`, e não a pasta `diario` inteira. O script **não sobrescreve** nada que já exista: o que já estava lá fica, e a contagem aparece no fim.
 
 **Em máquina nova: restaure primeiro e instale depois.** Na ordem inversa, o `koine instalar` cria os apelidos e os domínios dele, a restauração não sobrescreve, e os seus se perdem **com mensagem de sucesso**. Na ordem certa o instalador preserva o que veio da restauração e acrescenta o dele. Ele põe o apelido `koine` no `aliases.json` e a linha `agente-default` no arquivo do usuário, com um `.bak` novo. Isso é esperado. Não é falha da restauração. Os passos:
@@ -708,10 +716,10 @@ O `restaurar` lista, no fim, de onde veio cada pasta passada com `--tambem`: dev
 
 **Depois de restaurar, confira:**
 
-- as chaves e credenciais do Paseo voltam com permissão 600 (no Linux e no macOS o script a fecha, porque o `rclone` as devolve abertas). Os `hooks` do Claude Code perdem o bit de execução no caminho pelo `rclone`: devolva com `chmod +x` em cada um.
+- as chaves e credenciais do Paseo e o `.claude.json` voltam com permissão 600 (no Linux e no macOS o script a fecha, porque o `rclone` as devolve abertas). Os `hooks` do Claude Code perdem o bit de execução no caminho pelo `rclone`: devolva com `chmod +x` em cada um.
 - o banco íntegro: `python3 -c "import sqlite3; c=sqlite3.connect('PASTA-DO-PASEO/paseo.db'); print(c.execute('pragma integrity_check').fetchone()[0])"` deve dizer `ok`.
 - os seus arquivos: compare um por um com a origem (`shasum -a 256 arquivo` no Linux e no macOS).
-- `koine validar PASTA-DO-PROJETO` (sempre com a pasta): sem achado novo.
+- `koine validar PASTA-DO-PROJETO` (sempre com a pasta): sem achado novo em relação ao que ele já dizia na máquina de origem. **Cuidado:** o `validar` não reclama de uma pasta que não existe. A pasta de trabalho só volta se você a passou com `--tambem`; confira primeiro que ela existe no destino.
 
 No Windows, `certutil -hashfile ARQUIVO SHA256` dá o hash (medido: igual nos dois lados). O script **não mexe em permissão** no Windows: o arquivo restaurado herda a da pasta onde cai. Confira com `icacls ARQUIVO` que só você e o sistema têm acesso à pasta do Paseo.
 
@@ -727,7 +735,7 @@ python3 koine_backup.py bak
 
 Sem `--apagar` o comando só **mostra** o que apagaria. O script só toca as cópias do arquivo do usuário, não as de outros arquivos nem as do Paseo.
 
-A regra: sai só a cópia **velha pelas duas réguas**. Ficam as 3 de maior número no fim do nome (`.bak.5`, `.bak.4`, ...) e as 3 mais novas pela data. O motivo: depois de uma limpeza, o Koine volta a gravar no primeiro nome livre. O `.bak` simples passa a ser a cópia **mais nova**, e nenhuma régua sozinha a reconhece. Por isso podem sobrar mais de três. Cópias de nome `.bak-TEXTO` têm a própria régua (as 3 de maior texto). Para apagar de fato: `python3 koine_backup.py bak --apagar`.
+A regra: sai só a cópia que é velha por **todas** as réguas. Ficam a cópia que estiver entre as 3 de maior número no fim do nome (`.bak.5`, `.bak.4`, ...), ou entre as 3 de maior texto nas de nome `.bak-TEXTO`, ou entre as 3 mais novas pela **data de modificação do arquivo** (não a data que o nome possa ter). O motivo: depois de uma limpeza, o Koine volta a gravar no primeiro nome livre. O `.bak` simples passa a ser a cópia **mais nova**, e nenhuma régua sozinha a reconhece. Por isso podem sobrar mais de três. Para apagar de fato: `python3 koine_backup.py bak --apagar`.
 
 ## 10. Se algo der errado
 
