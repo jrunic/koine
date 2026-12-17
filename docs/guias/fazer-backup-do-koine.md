@@ -592,7 +592,7 @@ O que isto **não** cobre:
 
 - A rotina diária guarda a senha na configuração local do `rclone`, então quem tem a sua máquina tem a senha. A cópia fora da máquina serve para restaurar, não para esconder.
 - A configuração do `rclone` não entra no backup que ela mesma cifra.
-- A rotina monta a cópia numa pasta temporária, **em claro**, até o envio acabar. Ela mora no mesmo disco onde os originais já estão em claro, e some no fim.
+- A rotina monta a cópia numa pasta temporária do sistema (a de `TMPDIR`, no Linux e no macOS), **em claro**, até o envio acabar. Ela mora no mesmo disco onde os originais já estão em claro, e some no fim.
 - O script **recusa** enviar para um destino que não seja uma camada de cifra (código 5). Para enviar sem cifra de propósito, use `--sem-cifra`.
 - Um remoto cifrado ainda vazio responde `directory not found` no `rclone lsd`. É normal.
 
@@ -719,7 +719,7 @@ O `restaurar` lista, no fim, de onde veio cada pasta passada com `--tambem` (o c
 - as chaves e credenciais do Paseo e o `.claude.json` voltam com permissão 600 (no Linux e no macOS o script a fecha, porque o `rclone` as devolve abertas). Os `hooks` do Claude Code perdem o bit de execução no caminho pelo `rclone`: devolva com `chmod +x` em cada um.
 - o banco íntegro: `python3 -c "import sqlite3; c=sqlite3.connect('PASTA-DO-PASEO/paseo.db'); print(c.execute('pragma integrity_check').fetchone()[0])"` deve dizer `ok`.
 - os seus arquivos: compare um por um com a origem (`shasum -a 256 arquivo` no Linux e no macOS).
-- `koine validar PASTA-DO-PROJETO` (sempre com a pasta): sem achado novo em relação ao que ele já dizia na máquina de origem. **Cuidado:** o `validar` não reclama de uma pasta que não existe. A pasta de trabalho só volta se você a passou com `--tambem`; confira primeiro que ela existe no destino.
+- `koine validar PASTA-DO-PROJETO` (sempre com a pasta): sem achado novo em relação ao que ele já dizia na máquina de origem. **Cuidado:** o `validar` não reclama de uma pasta que não existe. A pasta de trabalho só volta se você a passou com `--tambem`; confira primeiro que ela existe no destino. **Num teste com `--home`, a pasta de trabalho não é devolvida** (seção acima): rode o `validar` na cópia que está em `extras/`, dentro da pasta baixada, e compare com o que ele dizia na origem.
 
 No Windows, `certutil -hashfile ARQUIVO SHA256` dá o hash (medido: igual nos dois lados). O script **não mexe em permissão** no Windows: o arquivo restaurado herda a da pasta onde cai. Confira com `icacls ARQUIVO` que só você e o sistema têm acesso à pasta do Paseo.
 
