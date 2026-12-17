@@ -2,7 +2,7 @@
 id: 202612162015
 projeto: koine
 tipo: guia
-status: rascunho
+status: ativo
 escopo: repo:koine
 plataforma: "*"
 descricao: "Guia para quem usa Koine — o que guardar do Koine, do Paseo e das skills, de quanto em quanto tempo, e como restaurar e provar que restaurou"
