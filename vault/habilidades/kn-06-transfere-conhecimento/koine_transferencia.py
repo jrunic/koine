@@ -782,6 +782,13 @@ def colisoes(h, pasta, projetos_base, depois=False):
         apontamentos.append((tipo, texto))
 
     for p in manifesto.get("projetos", []):
+        p = dict(p)
+        if depois and projetos_base and (Path(projetos_base) / p["nome"] / "CONTEXTO.md").is_file():
+            # depois de tratar: vale o que ficou no CONTEXTO.md da pasta criada (escopo, domínios e agente do dono)
+            fm = frontmatter(lido(Path(projetos_base) / p["nome"] / "CONTEXTO.md"))
+            p["escopo"] = fm.get("escopo", "")
+            p["dominios"] = fm.get("dominios", []) if isinstance(fm.get("dominios", []), list) else []
+            p["agente"] = fm.get("agente", "")
         esc = config / "escopos" / f"{p['escopo']}.md"
         extra = pasta / "extraidos" / f"transferencia-{origem}-escopo-{p['escopo']}.md"
         if not esc.is_file():

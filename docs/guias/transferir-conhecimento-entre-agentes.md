@@ -126,10 +126,10 @@ Cada linha é um item a tratar **com o dono**:
 
 | Apontamento | O que fazer |
 |---|---|
-| `escopo-ausente` | crie o escopo a partir do extraído, apontando para a **sua** pasta-referências |
+| `escopo-ausente` | crie o escopo com a `/kn-02-mantem-catalogo` (fluxo de escopo), usando o extraído como material e apontando para a **sua** pasta-referências |
 | `escopo-homonimo-outra-referencia` | já existe um escopo com esse nome e outra pasta-referências: ou use outro nome no `CONTEXTO.md`, ou decida com o dono, porque o projeto abriria com as referências erradas, sem aviso |
-| `dominio-ausente` | crie o domínio a partir do extraído |
-| `agente-ausente` | o `CONTEXTO.md` declara um agente que não existe aqui. **Pelo Paseo, inclusive numa rotina agendada, a sessão abre com o Hermes e sem erro**; fora do Paseo e sem terminal, a rotina aborta. Troque pelo agente do dono (`koine definir-agente`) |
+| `dominio-ausente` | crie o domínio com a `/kn-02-mantem-catalogo` (fluxo de domínio), usando o extraído como material |
+| `agente-ausente` | o `CONTEXTO.md` declara um agente que não existe aqui. **Pelo Paseo, inclusive numa rotina agendada, a sessão abre com o Hermes e sem erro**; fora do Paseo e sem terminal, a rotina aborta. Troque pelo agente do dono: `koine definir-agente <nome-do-agente> <pasta-do-projeto>` |
 | `skill-homonima` | nunca sobrescreva; decida com o dono |
 | `pasta-ja-existe` | escolha outro nome ou outro lugar |
 | `caminho-da-origem` | caminho absoluto da máquina de origem: troque |
@@ -960,6 +960,13 @@ def colisoes(h, pasta, projetos_base, depois=False):
         apontamentos.append((tipo, texto))
 
     for p in manifesto.get("projetos", []):
+        p = dict(p)
+        if depois and projetos_base and (Path(projetos_base) / p["nome"] / "CONTEXTO.md").is_file():
+            # depois de tratar: vale o que ficou no CONTEXTO.md da pasta criada (escopo, domínios e agente do dono)
+            fm = frontmatter(lido(Path(projetos_base) / p["nome"] / "CONTEXTO.md"))
+            p["escopo"] = fm.get("escopo", "")
+            p["dominios"] = fm.get("dominios", []) if isinstance(fm.get("dominios", []), list) else []
+            p["agente"] = fm.get("agente", "")
         esc = config / "escopos" / f"{p['escopo']}.md"
         extra = pasta / "extraidos" / f"transferencia-{origem}-escopo-{p['escopo']}.md"
         if not esc.is_file():

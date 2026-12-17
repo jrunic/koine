@@ -733,19 +733,20 @@ def test_colisoes_depois_confere_o_estado_do_destino_e_fecha_limpo(script, tmp_p
     cfg = d / ".config/koine"
     r = kt(script, d, "colisoes", str(rec), "--projetos", str(d / "projetos"), "--depois")
     assert r.returncode == 1 and "escopo-ausente" in r.stdout and "caminho-da-origem" in r.stdout
-    (cfg / "escopos/exemplo.md").write_text("---\npasta-referencias: home:refs-d\n---\n")   # outra pasta, de propósito
+    # o dono trata do jeito dele: escopo com outro nome, o agente DELE, domínio novo, skill instalada, pasta nova limpa
+    (cfg / "escopos/exemplo-origem.md").write_text("---\npasta-referencias: home:refs-d\n---\n")
     (cfg / "dominios/dominio-exemplo.md").write_text("x")
-    (cfg / "agentes/agente-exemplo.md").write_text("x")
-    (cfg / "habilidades/minha-skill").mkdir(parents=True)                                    # a skill instalada
+    (cfg / "habilidades/minha-skill").mkdir(parents=True)
     (cfg / "habilidades/minha-skill/SKILL.md").write_text("x")
     novo = d / "projetos/proj1"
     novo.mkdir(parents=True)
-    (novo / "CONTEXTO.md").write_text("---\nescopo: exemplo\ndominios: [dominio-exemplo]\nagente: agente-exemplo\n---\nlimpo\n")
+    (novo / "CONTEXTO.md").write_text(
+        "---\nescopo: exemplo-origem\ndominios: [dominio-exemplo]\nagente: agente-destino\n---\nlimpo\n")
     r = kt(script, d, "colisoes", str(rec), "--projetos", str(d / "projetos"), "--depois")
     assert r.returncode == 0, r.stdout
-    # sem --depois o mesmo estado ainda acusa (a pasta existe, a skill existe, o escopo tem outra referência)
+    # sem --depois o mesmo estado ainda acusa (a pasta existe, a skill existe, o agente e o escopo do pacote não existem)
     r = kt(script, d, "colisoes", str(rec), "--projetos", str(d / "projetos"))
-    assert r.returncode == 1 and "pasta-ja-existe" in r.stdout
+    assert r.returncode == 1 and "pasta-ja-existe" in r.stdout and "agente-ausente" in r.stdout
 
 
 def test_colisoes_depois_acusa_o_que_ainda_cita_a_origem_na_pasta_criada(script, tmp_path):
@@ -756,7 +757,7 @@ def test_colisoes_depois_acusa_o_que_ainda_cita_a_origem_na_pasta_criada(script,
     (cfg / "agentes/agente-exemplo.md").write_text("x")
     novo = d / "projetos/proj1"
     novo.mkdir(parents=True)
-    (novo / "CONTEXTO.md").write_text("---\nescopo: exemplo\n---\nrotina no cron toda segunda; use a conta de serviço\n")
+    (novo / "CONTEXTO.md").write_text("---\nescopo: exemplo\nagente: agente-exemplo\n---\nrotina no cron toda segunda; use a conta de serviço\n")
     r = kt(script, d, "colisoes", str(rec), "--projetos", str(d / "projetos"), "--depois")
     assert r.returncode == 1
     assert "agendamento-citado: projetos/proj1/CONTEXTO.md" in r.stdout and "conta-ou-credencial-citada" in r.stdout
