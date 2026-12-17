@@ -12,7 +12,7 @@ tags: [guia, koine, memoria, migracao, correcao]
 
 # Guia — Corrigir uma instalação que usa a memória da ferramenta
 
-Use este guia quando o Koine avisar que existe memória da ferramenta no seu projeto: no começo da sessão (`aviso: memória da ferramenta ...`), no fim (`/kn-99-encerra-sessao`) ou no `koine validar`. Ele leva o conteúdo para os arquivos do Koine, guarda uma cópia e liga a trava.
+Use este guia quando o Koine avisar que existe memória da ferramenta no seu projeto: no começo da sessão (`aviso: memória da ferramenta ...`), no fim (`/kn-99-encerra-sessao`) ou no `koine validar`. Ele leva o conteúdo para os arquivos do Koine, guarda uma cópia e liga a trava. Para transferir projetos a outra pessoa, a migração da memória vem **antes**: [Transferir conhecimento entre agentes](transferir-conhecimento-entre-agentes.md).
 
 Para o motivo, veja [Por que o agente não usa a memória da ferramenta](../explicacoes/por-que-o-agente-nao-usa-a-memoria-da-ferramenta.md).
 

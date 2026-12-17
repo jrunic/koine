@@ -55,7 +55,7 @@ Sem nada a corrigir, o comando diz `Frontmatter: nenhum problema encontrado.` Se
 
 ## Guardar o que o agente aprendeu
 
-O que o agente grava vive em arquivos seus. O guia [Fazer o backup do Koine](fazer-backup-do-koine.md) diz como guardá-los fora da máquina e restaurá-los.
+O que o agente grava vive em arquivos seus. O guia [Fazer o backup do Koine](fazer-backup-do-koine.md) diz como guardá-los fora da máquina e restaurá-los. Para levar o que o agente aprendeu a outra pessoa, veja [Transferir conhecimento entre agentes](transferir-conhecimento-entre-agentes.md).
 
 ## Se o agente gravou no lugar errado
 
