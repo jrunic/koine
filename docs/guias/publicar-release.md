@@ -87,6 +87,17 @@ ficou vermelha se ficar.
 Numa **pré-release** o CHANGELOG não é exigido: as notas são geradas
 automaticamente.
 
+**A seção da versão é o texto da Release.** O `release.yml` copia a seção
+`## [<versão>]` para as notas da página da Release **no momento da tag**; o zip
+publicado não leva o CHANGELOG. Leia a seção inteira antes de taguear: um parágrafo
+fora de lugar sai na página pública. Se acontecer depois da tag, corrija o
+CHANGELOG no `main` e republique só o texto, sem mexer na tag nem nos assets:
+
+```bash
+awk "/^## \\[<versão>\\]/{f=1; next} /^## \\[/{f=0} f" CHANGELOG.md > /tmp/notas.md
+gh release edit v<versão> --notes-file /tmp/notas.md
+```
+
 ### 1.5 O gate de bancada — e quando ele é obrigatório
 
 Aqui está a regra que faltava, e a ausência dela tem histórico: o gate foi **pulado
