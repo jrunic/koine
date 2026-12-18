@@ -330,3 +330,47 @@ def relatorio_memoria(memorias: list) -> str:
         linhas.append("      https://github.com/jrunic/koine/blob/main/docs/guias/"
                       "corrigir-instalacao-com-memoria-da-ferramenta.md")
     return "\n".join(linhas) + "\n"
+
+
+def pesos_da_pasta(pasta: str) -> list:
+    """O peso por camada da sessão que esta pasta abriria, pela MESMA medida do
+    launch (`peso`) e sem escrever nada: o contexto é montado com `normalizar_disco`
+    desligado e o ruído de reparo do frontmatter vai para o ralo. O índice medido é
+    o que está em disco; o launch o regenera antes de medir, então um índice velho
+    aparece aqui como era na última sessão."""
+    import contextlib
+    import io
+
+    from koine import contexto as _contexto
+    from koine import peso
+    try:
+        with contextlib.redirect_stderr(io.StringIO()):
+            cm = _contexto.resolver("", os.path.abspath(pasta), canal=True,
+                                    normalizar_disco=False)
+        return peso.de_cm(cm)
+    except Exception:
+        return []
+
+
+def relatorio_peso(alvos: list) -> str:
+    """Seção informativa do relatório: não é `Achado`, não entra na contagem nem no
+    código de saída. Vazia quando nenhum alvo é uma pasta que se consiga medir."""
+    from koine import peso
+    blocos = []
+    for alvo in alvos:
+        camadas = pesos_da_pasta(alvo) if os.path.isdir(alvo) else []
+        if not camadas:
+            continue
+        linhas = [f"Peso do contexto — {alvo}:"]
+        for c in camadas:
+            marca = ""
+            if c.limite is None:
+                marca = " (não alerta: mora no vault)"
+            elif c.excedeu:
+                marca = f"  ← ACIMA do máximo de {c.limite / 1024:.1f} KB"
+            linhas.append(f"  {c.nome}: {c.bytes / 1024:.1f} KB{marca}")
+        if any(c.excedeu for c in camadas):
+            linhas.append("  A destilação do contexto é necessária (`/kn-07-destila-contexto`).")
+        linhas.append("  Os índices são medidos como estão em disco; o launch os regenera antes de medir.")
+        blocos.append("\n".join(linhas))
+    return ("\n" + "\n\n".join(blocos) + "\n") if blocos else ""

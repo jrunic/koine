@@ -113,7 +113,7 @@ def _achar_agente(cfg: str, data: str, agente: str) -> str:
 
 
 def resolver(agente: str, pasta: str, sem_contexto: bool = False,
-             canal: bool = False) -> ContextoMontado:
+             canal: bool = False, normalizar_disco: bool = True) -> ContextoMontado:
     """Monta o contexto da sessão.
 
     `canal=True` marca invocação por máquina (orquestrador), e muda a POLÍTICA
@@ -121,6 +121,9 @@ def resolver(agente: str, pasta: str, sem_contexto: bool = False,
     terminal para ler mensagem nem prompt para redigitar: provider que sai com
     código não-zero é beco sem saída. Os dois viram sessão de bootstrap com a
     instrução do vault, e quem avisa é o agente (jd-task #709).
+
+    `normalizar_disco=False` monta o MESMO contexto sem escrever no disco: é o que
+    o `koine validar` usa para medir o peso, porque ele promete não escrever.
     """
     cfg, data = paths.config_dir(), paths.vault_dir()
     ctx_path = os.path.join(pasta, "CONTEXTO.md")
@@ -137,7 +140,7 @@ def resolver(agente: str, pasta: str, sem_contexto: bool = False,
             agente_path=os.path.join(data, "agentes", "hermes.md"),
             instrucao_path=_bootstrap.instrucao_pasta_fora_do_koine(data),
         )
-    fm, _ = frontmatter.ler_arquivo(ctx_path, normalizar_disco=True)
+    fm, _ = frontmatter.ler_arquivo(ctx_path, normalizar_disco=normalizar_disco)
 
     if fm.get("bootstrap"):
         return ContextoMontado(
@@ -181,7 +184,7 @@ def resolver(agente: str, pasta: str, sem_contexto: bool = False,
             instrucao_path=_bootstrap.instrucao_escopo_inexistente(data),
             escopo_ausente=escopo_slug,
         )
-    efm, _ = frontmatter.ler_arquivo(esc_path, normalizar_disco=True)
+    efm, _ = frontmatter.ler_arquivo(esc_path, normalizar_disco=normalizar_disco)
     escopo = schema.Escopo.from_fm(efm)
     refs = paths.resolver_tagged(escopo.pasta_referencias)
 

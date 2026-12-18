@@ -589,13 +589,16 @@ def _cmd_validar(args: list[str]) -> int:
     if achado_agente:
         achados.append(achado_agente)
     memoria = _validar.relatorio_memoria(_validar.memorias_dos_alvos(alvos, cfg))
+    peso_pastas = _validar.relatorio_peso(alvos)
     if "--corrigir" not in args:
         print(_validar.relatorio(achados, todas="--todas" in args), end="")
         print(memoria, end="")
+        print(peso_pastas, end="")
         return 1 if achados else 0
     corrigidos, pendentes = _validar.corrigir(achados)
     print(_validar.relatorio_correcao(corrigidos, pendentes), end="")
     print(memoria, end="")
+    print(peso_pastas, end="")
     return 1 if pendentes else 0
 
 
