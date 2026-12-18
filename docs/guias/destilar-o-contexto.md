@@ -2,7 +2,7 @@
 id: 202612172230
 projeto: koine
 tipo: guia
-status: rascunho
+status: ativo
 escopo: repo:koine
 plataforma: "*"
 descricao: "Guia para quem usa Koine — como destilar um arquivo de contexto que cresceu demais: quando fazer, como o auditor independente confere, como trocar o arquivo com cópia do original e como desfazer"

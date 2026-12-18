@@ -2,7 +2,7 @@
 id: 202612172231
 projeto: koine
 tipo: explicacao
-status: rascunho
+status: ativo
 escopo: repo:koine
 plataforma: "*"
 descricao: "Por que contexto grande custa — o que o agente carrega a cada sessão, por que os arquivos crescem sem poda, o que uma medição real mostrou sobre tamanho e qualidade, e por que a destilação precisa de um auditor independente"
