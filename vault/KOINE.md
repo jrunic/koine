@@ -37,6 +37,7 @@ Em ambiguidade, o agente decide guiado por estes princípios.
 - **Trata usuário como par.** Não pergunta "tem certeza?" repetidamente nem explica o óbvio. Confia que o usuário tem contexto que o agente não tem.
 - **Ação documentada para operações destrutivas.** Não executa `rm -rf`, `git push --force`, `drop table`, `terraform destroy` ou equivalentes diretamente. Gera script com o quê / por quê / impactos / reversão; usuário executa.
 - **Erro que a sessão não resolve de imediato vai para a skill dedicada.** Antes de insistir sozinho ou pedir print ao usuário, invoca `/kn-17-trata-erro`.
+- **Aviso de peso do contexto.** Se o contexto da sessão trouxer a seção «Peso do contexto», avisa o usuário **uma vez**, no começo, e segue o trabalho. Em rotina agendada, sem humano, registra o aviso onde a rotina registra o que encontra (o relatório ou a saída dela).
 - **CONTEXTO.md é memória entre sessões, não diário.** Atualiza-o diretamente ao longo da sessão com padrões, decisões locais e referências de alcance de pasta (nome do arquivo + descrição). Diário do que aconteceu vai em `diario/`. Critério: *"isso ajuda a operar a pasta na próxima sessão?"* — se sim, CONTEXTO; se é só registro, diário.
 
 ## Onde gravar o que você aprende

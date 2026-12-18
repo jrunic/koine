@@ -221,7 +221,29 @@ def documento_inline(titulo: str, cm) -> str:
     return mescar_documentos(titulo, partes)
 
 
-def prosa_sessao(cm, comando: str) -> str:
+def alerta_de_peso(cm) -> str:
+    """O bloco do alerta de peso (#1702), ou vazio. Nunca levanta: medir é
+    acessório da sessão, e o que falhar aqui vira sessão sem alerta."""
+    try:
+        from koine import peso   # import tardio: `peso` importa este módulo
+        return peso.linha_de_alerta(peso.de_cm(cm))
+    except Exception:
+        return ""
+
+
+def prosa_sessao(cm, comando: str, com_alerta: bool = True) -> str:
+    """Instruções que acompanham todo documento inline, e o alerta de peso
+    (ponto único: os cinco clientes passam por aqui).
+
+    O copilot, que entrega um arquivo por camada e cujo diretório nunca é limpo,
+    chama com `com_alerta=False` e escreve o alerta em arquivo próprio, sempre
+    reescrito."""
+    base = _prosa_base(cm, comando)
+    alerta = alerta_de_peso(cm) if com_alerta else ""
+    return base + ("\n" + alerta if alerta else "")
+
+
+def _prosa_base(cm, comando: str) -> str:
     """Instruções que acompanham todo documento inline.
 
     O corpo do `CONTEXTO.md` entregue por conteúdo é um SNAPSHOT: sem esta prosa
