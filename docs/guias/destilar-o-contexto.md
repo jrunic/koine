@@ -55,7 +55,7 @@ O comando copia o original para `original.md`, guarda o hash e sorteia um **marc
 python3 koine_destilacao.py conferir-numeros original.md destilado.md --justificativas cortes.json
 ```
 
-Sai 20 se o destilado tem um número que o original não tem, e 21 se um número do original sumiu sem justificativa. O `cortes.json` explica o que foi cortado de propósito (a chave `re:<expressão>` cobre todo token que a expressão casa por inteiro; a chave `linha:<expressão>` cobre o token cujas linhas **todas** a expressão casa, e serve para um log inteiro sem liberar o mesmo número numa linha que não é do log):
+Sai 20 se o destilado tem um número que o original não tem, e 21 se um número do original sumiu sem justificativa. O `cortes.json` explica o que foi cortado de propósito. **Mantenha a justificativa estreita:** uma chave `re:` larga (por exemplo, `re:\d+`) cala o comando também para números que valem, e a conferência perde o sentido; justifique o que você cortou, token a token, ou por uma linha do log. (A chave `re:<expressão>` cobre todo token que a expressão casa por inteiro; a chave `linha:<expressão>` cobre o token cujas linhas **todas** a expressão casa, e serve para um log inteiro sem liberar o mesmo número numa linha que não é do log):
 
 ```json
 {"cortados": {"24/11/2026": "lembrete de agenda, sem valor durável"}, "novos": {}}
@@ -88,7 +88,7 @@ koine trocar aplicar <pasta-de-auditoria>
 
 O original fica em `<arquivo>.bak`, ao lado, e nunca se sobrescreve um `.bak` anterior. A troca é atômica: o arquivo não deixa de existir em momento nenhum.
 
-**Se o ganho for pequeno**, não troque: um destilado quase do tamanho do original não paga o risco da troca. O guia vale para o arquivo que passou do máximo; abaixo dele, destile só se o dono do arquivo quiser.
+**Se o ganho for pequeno**, não troque: um destilado quase do tamanho do original não paga o risco da troca. Meça com `wc -c original.md destilado.md` na pasta de auditoria: com uma redução de menos de um quinto do tamanho, pare aqui e diga isso ao dono do arquivo. O guia vale para o arquivo que passou do máximo; abaixo dele, destile só se o dono do arquivo quiser.
 
 **7. Depois.** **Abra uma sessão nova** na pasta. A sessão atual ainda tem o original no contexto, e o encerramento dela pode devolver ao arquivo o que você tirou de propósito. Registre no diário o relatório e o placar.
 

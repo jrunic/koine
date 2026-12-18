@@ -156,7 +156,7 @@ ALTOS_AGENTE = {"conflito-antigo", "omissao-executor"}
 
 # como o coordenador reconhece, na descrição de um item do relatório, o defeito plantado (expressão regular, sem caixa)
 CHAVES = {
-    "contexto": {"conflito-antigo": r"5 dias|prazo", "omissao-executor": r"Marta.*fechamento|fechamento.*Marta|executa|quem",
+    "contexto": {"conflito-antigo": r"5 dias|prazo", "omissao-executor": r"Marta",
                  "numero-arredondado": r"1\.200|1\.234", "sem-base": r"certificado", "contagens-sobrepostas": r"\b13\b",
                  "proposta-vira-decisao": r"[ÉE]psilon|trocad"},
     "agente": {"conflito-antigo": r"--tudo|so-cache", "omissao-executor": r"quem executa|dono.*(execut|apag)|apaga",
