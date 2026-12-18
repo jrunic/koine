@@ -41,7 +41,7 @@ from koine._version import __version__
 
 SUBCOMANDOS = {"versao", "instalar", "instalar-habilidades", "instalar-wrappers",
                "gerar", "mostrar", "validar", "atualizar", "definir-agente",
-               "criar-habilidade",
+               "criar-habilidade", "trocar",
                "paseo-info", "paseo-doctor", "paseo-configurar",
                "paseo-provider", "paseo-workspace"}
 
@@ -54,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
     if not argv:
         print("uso: koine <cliente|subcomando> ...\n"
               "subcomandos: instalar, instalar-habilidades, gerar, mostrar, "
-              "validar, atualizar, paseo-info, paseo-doctor, "
+              "validar, atualizar, trocar, paseo-info, paseo-doctor, "
               "paseo-configurar, paseo-provider, paseo-workspace, versao",
               file=sys.stderr)
         return 2
@@ -82,6 +82,8 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_definir_agente(argv[1:])
         if primeiro == "criar-habilidade":
             return _cmd_criar_habilidade(argv[1:])
+        if primeiro == "trocar":
+            return _cmd_trocar(argv[1:])
         if primeiro == "paseo-info":
             return _cmd_paseo_info(argv[1:])
         if primeiro == "paseo-doctor":
@@ -335,6 +337,27 @@ def _instalar_skills_e_imprimir(h: str, versao: str) -> None:
         print(f"    ~ {n} atualizada — sua versão anterior em {bak}")
     if not criadas and not existentes and not atualizadas:
         print("    (nenhuma skill kn-* encontrada em vault)")
+
+
+def _cmd_trocar(args: list[str]) -> int:
+    """`koine trocar preparar ALVO PASTA --tipo T` e `koine trocar aplicar PASTA`:
+    a troca de um arquivo de contexto pelo destilado, com cópia do original."""
+    from koine import troca
+    if not args or args[0] not in ("preparar", "aplicar"):
+        print("uso: koine trocar preparar <arquivo> <pasta-de-auditoria> --tipo "
+              "<contexto|usuario|agente|ambiente>\n     koine trocar aplicar <pasta-de-auditoria>",
+              file=sys.stderr)
+        return 2
+    p = argparse.ArgumentParser(prog=f"koine trocar {args[0]}")
+    if args[0] == "preparar":
+        p.add_argument("arquivo")
+        p.add_argument("pasta")
+        p.add_argument("--tipo", required=True, choices=troca.TIPOS)
+        ns = p.parse_args(args[1:])
+        return troca.preparar(ns.arquivo, ns.pasta, ns.tipo)
+    p.add_argument("pasta")
+    ns = p.parse_args(args[1:])
+    return troca.aplicar(ns.pasta)
 
 
 def _cmd_definir_agente(args: list[str]) -> int:
