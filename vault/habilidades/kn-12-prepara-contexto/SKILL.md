@@ -124,3 +124,4 @@ Reporte o resultado das três checagens ao usuário. Qualquer falha é explicita
 - **Não lança** o cliente IA — o usuário abre `claude` na pasta.
 - **Não sobe** na árvore de diretórios — opera só na pasta corrente e na pasta-referências do escopo dela.
 - **Não roda** em pasta bootstrap (`bootstrap: true`) — direciona para `/kn-01`.
+- **Não avisa o peso do contexto**: o aviso «Peso do contexto» é do binário, e a `/kn-07-destila-contexto` também **não roda no modo skills** (ela precisa do Python e do comando `koine`). Confira o peso pelo tamanho dos arquivos e, quando tiver o Koine instalado, destile com ela.

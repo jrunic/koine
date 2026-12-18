@@ -72,6 +72,20 @@ da auditoria, deixa o original em `.bak` e preserva o fim de linha.
 
 O índice de um escopo que pula uma subpasta (por ser a pasta-referências de outro escopo, ou por ter índice próprio) agora diz isso numa linha do próprio índice, antes das entradas, e um arquivo de escopo malformado deixa de impedir o índice dos outros.
 
+### Adicionado — guia e skill de destilação do contexto
+
+O guia [Destilar o contexto](docs/guias/destilar-o-contexto.md), a explicação
+[Por que contexto grande custa](docs/explicacoes/por-que-contexto-grande-custa.md)
+e a skill `/kn-07-destila-contexto` conduzem a reescrita de um arquivo de
+contexto que cresceu demais (a pasta, o usuário, o agente ou o ambiente). O
+destilado nasce numa pasta de auditoria fora da configuração, os números são
+conferidos por comando, outro agente de contexto limpo (um cliente aberto fora do
+Koine, nunca um subagente, que herda o contexto da sessão) lê o original item a
+item, um teste de efeito compara o original e o destilado, e a troca é do
+`koine trocar`, com o original guardado em `.bak`. O script de Python fica ao lado
+do `SKILL.md`. A skill não roda no modo skills (sem Python e sem o comando
+`koine`).
+
 ### Corrigido — o índice de um escopo não lista mais a pasta-referências de outro escopo
 
 Quando a pasta-referências de um escopo tinha dentro a pasta-referências de outro,

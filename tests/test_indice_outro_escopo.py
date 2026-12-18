@@ -1,6 +1,6 @@
 """#1385 — o índice de um escopo não desce na pasta-referências de outro escopo.
 
-Casas sintéticas: nenhum nome real de pasta de mentorada.
+Casas sintéticas: nenhum nome real de pasta de usuário.
 """
 import os
 import sys
