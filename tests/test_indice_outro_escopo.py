@@ -135,3 +135,56 @@ def test_a_skill_do_modo_skills_carrega_a_mesma_regra():
     assert "Não desça" in texto
     assert "declarada por **outro** escopo" in texto
     assert "`kn-indice-*.md` próprio" in texto
+    assert "não listada" in texto                      # a nota no próprio índice
+
+
+# --- emendas do dev-10 (18/12/2026) --------------------------------------------
+
+@pytest.mark.parametrize("valor", ["[home:x]", "123", "{a: b}"])
+def test_escopo_de_outro_com_pasta_que_nao_e_texto_nao_derruba_o_indice(casa, valor):
+    """Arquivo de escopo de terceiro é leitura acessória: campo malformado é ignorado,
+    nunca derruba o launch de todas as pastas (regressão medida contra a base)."""
+    home, refs = casa
+    d = home / ".config" / "koine" / "escopos"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "torto.md").write_text(
+        f"---\ntype: escopo\nnome: torto\npasta-referencias: {valor}\n---\n", encoding="utf-8")
+    indice.gerar(str(refs), ["tecnologia"])
+    assert _entradas(refs) == ["propria.md"]
+
+
+def test_subpasta_pulada_por_declaracao_aparece_como_nota_no_proprio_indice(casa):
+    """O agente enxerga o que foi pulado (o stderr pode não chegar em sessão remota)."""
+    home, refs = casa
+    _ref(refs / "outra", "alheia.md")
+    _escopo(home, "externo", refs / "outra")
+    indice.gerar(str(refs), ["tecnologia"])
+    txt = (refs / "kn-indice-tecnologia.md").read_text(encoding="utf-8")
+    assert "outra/" in txt and "outro escopo" in txt and "não listada" in txt
+    assert _entradas(refs) == ["propria.md"]          # a nota não é uma entrada
+
+
+def test_subpasta_pulada_pela_reserva_tambem_aparece_como_nota(casa):
+    home, refs = casa
+    _ref(refs / "sub", "alheia.md")
+    (refs / "sub" / "kn-indice-tecnologia.md").write_text("x", encoding="utf-8")
+    indice.gerar(str(refs), ["tecnologia"])
+    txt = (refs / "kn-indice-tecnologia.md").read_text(encoding="utf-8")
+    assert "sub/" in txt and "não listada" in txt
+
+
+def test_sem_subpasta_pulada_nao_ha_nota(casa):
+    home, refs = casa
+    indice.gerar(str(refs), ["tecnologia"])
+    assert "não listada" not in (refs / "kn-indice-tecnologia.md").read_text(encoding="utf-8")
+
+
+def test_o_aviso_do_stderr_nao_repete_quando_a_nota_ja_esta_no_indice(casa, capsys):
+    home, refs = casa
+    _ref(refs / "sub", "alheia.md")
+    (refs / "sub" / "kn-indice-tecnologia.md").write_text("x", encoding="utf-8")
+    indice.gerar(str(refs), ["tecnologia"])
+    primeiro = capsys.readouterr().err
+    indice.gerar(str(refs), ["tecnologia"])
+    segundo = capsys.readouterr().err
+    assert "sub/" in primeiro and "sub/" not in segundo
