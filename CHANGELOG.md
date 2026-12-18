@@ -4,7 +4,7 @@ All notable changes to Koine are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.21.0] — 2026-12-16
+## [0.21.0] — 2026-12-18
 
 ### Adicionado — o agente não usa a memória da ferramenta
 
