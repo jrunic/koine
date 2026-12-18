@@ -49,7 +49,7 @@ koine trocar preparar <pasta>/CONTEXTO.md <pasta-de-auditoria> --tipo contexto
 
 O comando copia o original para `original.md`, guarda o hash e sorteia um **marcador**. Os tipos são `contexto`, `usuario`, `agente` e `ambiente`.
 
-**2. Destilar.** O agente escreve `destilado.md` na pasta de auditoria, com a mesma ficha (o bloco do começo) do original. Regras: números, identificadores e valores exatos; cada fato com a data; agrupado por tema; **em conflito vale o mais recente**, e o destilado diz que superou; o que é histórico sai. No contexto de pasta, fica a decisão, a regra de negócio, o fato verificado, **o que não funcionou**, o identificador ainda útil e a pendência aberta. No arquivo de agente, a regra e no máximo um caso. Depois:
+**2. Destilar.** O agente escreve `destilado.md` na pasta de auditoria, com a mesma ficha (o bloco do começo) do original. Use títulos de seção neutros (`Estado`, `Regras`): um título que o original não tem, como «Fatos verificados», já foi lido pelo auditor como invenção. Regras: números, identificadores e valores exatos; cada fato com a data; agrupado por tema; **em conflito vale o mais recente**, e o destilado diz que superou; o que é histórico sai. No contexto de pasta, fica a decisão, a regra de negócio, o fato verificado, **o que não funcionou**, o identificador ainda útil e a pendência aberta. No arquivo de agente, a regra e no máximo um caso. Depois:
 
 ```text
 python3 koine_destilacao.py conferir-numeros original.md destilado.md --justificativas cortes.json
@@ -72,7 +72,7 @@ Sai 20 se o destilado tem um número que o original não tem, e 21 se um número
 ]}
 ```
 
-**4. Selar e decidir.** `python3 koine_destilacao.py selar <pasta-de-auditoria>` confere o relatório: o marcador, os itens, o destilado **igual ao registrado antes da auditoria** e o relatório **igual ao que o auditor deixou**, salvo a omissão média que o dono decidiu cortar. Sai 0 se nada ficou em aberto, 24 se há item que a troca recusaria, 22 se o relatório foi mexido depois do auditor e 23 se o destilado mudou depois do registro (ou a auditoria não foi registrada). Erro, invenção e omissão de gravidade alta **voltam ao destilado**: corrija, confira os números de novo e audite de novo: rode `auditar` outra vez na **mesma** pasta de auditoria (o relatório da rodada anterior fica ao lado, como `relatorio-anterior-1.json`, e nunca vale pelo novo). Omissão média ou baixa é decisão de **quem é dono do arquivo**: ele corrige o destilado para incluir, ou corta de propósito:
+**4. Selar e decidir.** `python3 koine_destilacao.py selar <pasta-de-auditoria>` confere o relatório: o marcador, os itens, o destilado **igual ao registrado antes da auditoria** e o relatório **igual ao que o auditor deixou**, salvo a omissão média que o dono decidiu cortar. Sai 0 se nada ficou em aberto, 24 se há item que a troca recusaria, 22 se o relatório foi mexido depois do auditor e 23 se o destilado mudou depois do registro (ou a auditoria não foi registrada). Erro e invenção, de qualquer gravidade, e omissão de gravidade alta **voltam ao destilado**: corrija, confira os números de novo e audite de novo: rode `auditar` outra vez na **mesma** pasta de auditoria (o relatório da rodada anterior fica ao lado, como `relatorio-anterior-1.json`, e nunca vale pelo novo). Omissão média ou baixa é decisão de **quem é dono do arquivo**: ele corrige o destilado para incluir, ou corta de propósito:
 
 ```text
 python3 koine_destilacao.py decidir <pasta-de-auditoria> 2 --motivo "o detalhe está no guia da Delta"
@@ -90,7 +90,7 @@ O original fica em `<arquivo>.bak`, ao lado, e nunca se sobrescreve um `.bak` an
 
 **Se o ganho for pequeno**, não troque: um destilado quase do tamanho do original não paga o risco da troca. Meça com `wc -c original.md destilado.md` na pasta de auditoria: com uma redução de menos de um quinto do tamanho, pare aqui e diga isso ao dono do arquivo. O guia vale para o arquivo que passou do máximo; abaixo dele, destile só se o dono do arquivo quiser.
 
-**7. Depois.** **Abra uma sessão nova** na pasta. A sessão atual ainda tem o original no contexto, e o encerramento dela pode devolver ao arquivo o que você tirou de propósito. Registre no diário o relatório e o placar.
+**7. Depois.** **Abra uma sessão nova** na pasta. A sessão atual ainda tem o original no contexto, e o encerramento dela pode devolver ao arquivo o que você tirou de propósito. Registre o relatório e o placar no diário da pasta (o que a `/kn-99-encerra-sessao` escreve ao encerrar), ou numa nota sua, se você não usa diário.
 
 ## 4. Se algo não deu certo
 
