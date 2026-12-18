@@ -122,6 +122,17 @@ Com `--corrigir`, os arquivos **reparáveis** são normalizados no disco: o valo
 
 Os arquivos de configuração que o launch carrega (`CONTEXTO.md` da pasta, escopo, domínio) já são normalizados sozinhos ao abrir a sessão. A pasta-referências fica de fora do automático de propósito: reescrever a sua base de conhecimento é coisa que o Koine só faz quando você pede.
 
+Para cada pasta dada, o relatório traz também a seção `Peso do contexto:`, com o tamanho em KB de cada camada da sessão que a pasta abriria (usuário, ambiente, agente, escopo, referências, contexto da pasta) e a marca `ACIMA` nas que passaram do máximo recomendado. É a mesma medida que o launch usa para avisar o agente, e é **informativa**: não conta como achado e não muda o código de saída. Os índices são medidos como estão no disco, sem regenerar; o launch os regenera antes de medir. O arquivo do Koine e o agente Hermes moram no vault instalado, aparecem na lista e nunca alertam.
+
+### `koine trocar preparar <arquivo> <pasta-de-auditoria> --tipo <tipo>` e `koine trocar aplicar <pasta-de-auditoria>`
+
+A troca de um arquivo de contexto (`contexto`, `usuario`, `agente` ou `ambiente`) pelo seu destilado, sem perder o original. É o último passo da destilação do contexto.
+
+- **`preparar`** copia o arquivo para a pasta de auditoria (que precisa estar vazia ou não existir, e ficar **fora** da configuração do Koine e de qualquer pasta-referências), grava o `MANIFESTO.json` (hash do original, marcador sorteado, caminho do alvo) e imprime o marcador.
+- **`aplicar`** confere e só então troca: o arquivo vivo não pode ter mudado desde o `preparar`; o `destilado.md` precisa carregar a mesma ficha (frontmatter) do original; o `relatorio.json` do auditor precisa ser desta pasta (marcador) e do destilado atual (hash); e nenhum erro, invenção ou omissão alta ou média pode estar `aberto`. Valor que o comando não reconhece (tipo, gravidade ou situação fora dos possíveis, item sem `id`) é entrada inválida (`2`), nunca "não aberto"; `cortado-de-proposito` só fecha omissão média, e erro, invenção e omissão alta têm de voltar ao destilado (`resolvido`). A cópia do original vai para `<arquivo>.bak` (livre: nunca sobrescreve um `.bak` anterior), a troca é atômica e o fim de linha do original é preservado. Recusa link simbólico e arquivo do vault instalado.
+
+Códigos de saída: `0` trocado; `2` entrada inválida; `10` falha de escrita (o original continua como estava); `12` alvo ou pasta proibidos; `13` o original mudou desde o `preparar`; `14` ficha do destilado diferente da do original; `15` relatório de outra pasta ou de um destilado que mudou; `16` itens em aberto no relatório.
+
 ### `koine paseo-workspace <pasta> [--titulo <nome>] [--projeto <nome>]`
 
 Garante que existe projeto e workspace do Paseo apontando para `pasta` —

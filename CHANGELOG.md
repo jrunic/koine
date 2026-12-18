@@ -55,6 +55,23 @@ passam. O script de Python fica ao lado do `SKILL.md` e dentro do guia (não é
 comando do Koine). Provado em máquinas de teste no Linux, no macOS e no
 Windows; a execução entre duas pessoas reais ainda não foi feita.
 
+### Adicionado — aviso de peso do contexto e troca do arquivo destilado
+
+O contexto que o agente recebe passa a trazer uma seção «Peso do contexto» quando
+uma camada (usuário, ambiente, agente, escopo, referências ou contexto da pasta)
+passa do máximo recomendado. O agente avisa o usuário uma vez e, em rotina
+agendada sem humano, registra o aviso onde a rotina registra o que encontra. O
+aviso vale para os cinco clientes, no lançamento e no `koine gerar`; o modo skills
+(sem Python) não o recebe. O `koine validar` mostra o mesmo cálculo por camada, sem
+escrever nada e sem mudar o código de saída. O arquivo do Koine e o agente Hermes
+são medidos e nunca alertam.
+
+Novo `koine trocar` (`preparar` e `aplicar`): troca um arquivo de contexto pelo
+destilado depois de conferir o hash do original, a ficha do destilado e o relatório
+da auditoria, deixa o original em `.bak` e preserva o fim de linha.
+
+O índice de um escopo que pula uma subpasta (por ser a pasta-referências de outro escopo, ou por ter índice próprio) agora diz isso numa linha do próprio índice, antes das entradas, e um arquivo de escopo malformado deixa de impedir o índice dos outros.
+
 ### Corrigido — o índice de um escopo não lista mais a pasta-referências de outro escopo
 
 Quando a pasta-referências de um escopo tinha dentro a pasta-referências de outro,
