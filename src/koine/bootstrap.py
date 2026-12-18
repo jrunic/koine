@@ -13,7 +13,7 @@ O Python decide o ramo (onboarded vs não) — não terceiriza pro agente:
 
 import os
 
-from koine import frontmatter
+from koine import frontmatter, paths
 
 # Estados do CONTEXTO.md numa pasta de trabalho.
 AUSENTE = "ausente"        # arquivo não existe → auto-guiar
@@ -108,7 +108,7 @@ def usuario_onboarded(cfg: str) -> bool:
     Só arquivos de usuário (`<nome>.md`) vivem na raiz — escopos/dominios/agentes
     são subpastas. Ausência do dir → não-onboarded."""
     try:
-        return any(f.endswith(".md") for f in os.listdir(cfg))
+        return bool(paths.md_de_usuario(cfg))
     except FileNotFoundError:
         return False
 

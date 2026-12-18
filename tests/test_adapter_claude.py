@@ -63,3 +63,48 @@ def test_claude_mantem_a_variavel_que_ja_existia(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "platform", "darwin")
     lanc = claude.renderizar(_cm(tmp_path))
     assert lanc.env_vars["CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD"] == "1"
+
+
+import os  # noqa: E402
+
+from koine import memoria_ferramenta  # noqa: E402
+
+
+def _plantar_memoria(tmp_path):
+    d = memoria_ferramenta.diretorio_da_memoria(str(tmp_path))
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "fato.md"), "w", encoding="utf-8") as f:
+        f.write("O codinome é ARARA-77.")
+    memoria_ferramenta.detectar.cache_clear()
+
+
+def test_claude_trava_a_memoria_quando_o_projeto_nao_tem(tmp_path, monkeypatch):
+    _isolar_home(monkeypatch, tmp_path / "home")
+    lanc = claude.renderizar(_cm(tmp_path))
+    assert lanc.env_vars["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] == "1"
+
+
+def test_claude_nao_trava_quando_o_projeto_ja_tem_memoria(tmp_path, monkeypatch):
+    # O par do teste acima: mesma pasta, mesmo adapter, só a memória muda.
+    _isolar_home(monkeypatch, tmp_path / "home")
+    _plantar_memoria(tmp_path)
+    lanc = claude.renderizar(_cm(tmp_path))
+    assert "CLAUDE_CODE_DISABLE_AUTO_MEMORY" not in lanc.env_vars
+
+
+def test_claude_nao_trava_quando_o_usuario_desligou_a_trava(tmp_path, monkeypatch):
+    _isolar_home(monkeypatch, tmp_path / "home")
+    # Nome próprio: o helper `_cm` escreve `u.md` ANTES de aplicar o
+    # `usuario_path` recebido, e apagaria o campo se o arquivo se chamasse assim.
+    usuario = tmp_path / "usuario-livre.md"
+    usuario.write_text("---\ntype: usuario\nmemoria-da-ferramenta: livre\n---\n\n# U\n",
+                       encoding="utf-8")
+    lanc = claude.renderizar(_cm(tmp_path, usuario_path=str(usuario)))
+    assert "CLAUDE_CODE_DISABLE_AUTO_MEMORY" not in lanc.env_vars
+
+
+def test_a_trava_convive_com_as_outras_variaveis_do_adapter(tmp_path, monkeypatch):
+    _isolar_home(monkeypatch, tmp_path / "home")
+    lanc = claude.renderizar(_cm(tmp_path))
+    assert lanc.env_vars["CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD"] == "1"
+    assert lanc.env_vars["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] == "1"

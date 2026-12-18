@@ -9,6 +9,8 @@ indistinguíveis no consumidor.
 """
 import os
 
+from koine import paths
+
 POSICIONAL = "posicional"
 PASTA = "pasta"
 DEFAULT = "default"
@@ -62,7 +64,7 @@ def usuario_path(cfg: str) -> str:
     Mesma regra de `contexto._achar_usuario_opcional` — duplicada aqui porque
     lá é privada e este módulo não depende de `contexto` (evita ciclo)."""
     try:
-        mds = [f for f in os.listdir(cfg) if f.endswith(".md")]
+        mds = paths.md_de_usuario(cfg)
     except FileNotFoundError:
         return ""
     return os.path.join(cfg, mds[0]) if len(mds) == 1 else ""

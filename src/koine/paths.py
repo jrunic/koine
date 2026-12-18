@@ -82,3 +82,17 @@ def resolver_tagged_detalhado(tagged: str, *, resolver_known=None) -> Resolucao:
 def resolver_tagged(tagged: str) -> str:
     """Só o caminho. Os chamadores que não avisam continuam usando esta."""
     return resolver_tagged_detalhado(tagged).caminho
+
+
+# Nomes que NÃO podem ser o arquivo do usuário, mesmo estando na raiz da config.
+# O arquivo do usuário é "o único .md da raiz"; o `ambiente.md` do usuário mora
+# em `ambiente/ambiente.md`, mas um agente que o crie na raiz não pode fazer a
+# camada do usuário sumir sem erro (medido em 16/12/2026).
+RESERVADOS_NA_RAIZ = ("ambiente.md",)
+
+
+def md_de_usuario(cfg: str) -> list:
+    """Os `.md` da raiz de `cfg` que podem ser o arquivo do usuário. Levanta
+    `FileNotFoundError` se `cfg` não existe (os chamadores já tratam isso)."""
+    return [f for f in os.listdir(cfg)
+            if f.endswith(".md") and f.lower() not in RESERVADOS_NA_RAIZ]

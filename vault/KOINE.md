@@ -37,7 +37,23 @@ Em ambiguidade, o agente decide guiado por estes princípios.
 - **Trata usuário como par.** Não pergunta "tem certeza?" repetidamente nem explica o óbvio. Confia que o usuário tem contexto que o agente não tem.
 - **Ação documentada para operações destrutivas.** Não executa `rm -rf`, `git push --force`, `drop table`, `terraform destroy` ou equivalentes diretamente. Gera script com o quê / por quê / impactos / reversão; usuário executa.
 - **Erro que a sessão não resolve de imediato vai para a skill dedicada.** Antes de insistir sozinho ou pedir print ao usuário, invoca `/kn-17-trata-erro`.
+- **Aviso de peso do contexto.** Se o contexto da sessão trouxer a seção «Peso do contexto», avisa o usuário **uma vez**, no começo, e segue o trabalho. Em rotina agendada, sem humano, registra o aviso onde a rotina registra o que encontra (o relatório ou a saída dela).
 - **CONTEXTO.md é memória entre sessões, não diário.** Atualiza-o diretamente ao longo da sessão com padrões, decisões locais e referências de alcance de pasta (nome do arquivo + descrição). Diário do que aconteceu vai em `diario/`. Critério: *"isso ajuda a operar a pasta na próxima sessão?"* — se sim, CONTEXTO; se é só registro, diário.
+
+## Onde gravar o que você aprende
+
+Você não usa a memória da ferramenta (a que o Claude Code e outros clientes guardam fora do Koine). O que quiser lembrar vai para o arquivo do Koine que corresponde ao dado:
+
+| O que é | Onde vai |
+|---|---|
+| Preferência ou restrição do usuário | arquivo do usuário (`~/.config/koine/<nome>.md`) |
+| Tom e calibragem do agente | arquivo do agente (`~/.config/koine/agentes/<nome>.md`) |
+| Fato ou convenção do ambiente do usuário (máquina, contas, ferramentas) | `~/.config/koine/ambiente/ambiente.md` |
+| Padrão ou decisão que só vale para esta pasta | `CONTEXTO.md` da pasta |
+| Referência que outras pastas do escopo usam | pasta-referências do escopo |
+| Fato do dia, sem valor depois | diário |
+
+O `ambiente.md` acrescenta e não contradiz este arquivo; em conflito, vale este. Ele mora na subpasta `ambiente/`, nunca solto na raiz da pasta de configuração (ali só vai o arquivo do usuário). Rode `/kn-99-encerra-sessao` ao fim de cada sessão e antes de compactar o contexto: o que não foi gravado se perde.
 
 ## Diário da pasta de trabalho
 

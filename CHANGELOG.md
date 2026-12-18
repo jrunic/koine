@@ -4,6 +4,99 @@ All notable changes to Koine are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.21.0] — 2026-12-18
+
+### Adicionado — o agente não usa a memória da ferramenta
+
+O `KOINE.md` ganha a seção «Onde gravar o que você aprende»: uma tabela dos
+destinos (arquivo do usuário, arquivo do agente, `ambiente/ambiente.md`,
+`CONTEXTO.md` da pasta, pasta-referências e diário) e a instrução de rodar o
+`/kn-99-encerra-sessao` ao fim da sessão e antes de compactar o contexto. O
+`/kn-99-encerra-sessao` aponta para essa tabela e repassa o aviso de memória da
+ferramenta.
+
+O lançamento do Claude Code desliga a gravação automática de memória, mas só
+onde o projeto não tem memória: a chave do cliente desliga também a leitura, e
+travar onde há memória deixaria o agente sem o que o projeto guardou. Onde há
+memória, o lançamento avisa em uma linha e não trava. O `koine validar` informa
+a memória existente em uma seção que não muda o código de saída. Quem prefere
+manter a memória da ferramenta desliga a trava com `memoria-da-ferramenta: livre`
+no arquivo do usuário.
+
+O `ambiente.md` do usuário (`ambiente/ambiente.md`, na pasta de configuração)
+passa a ser uma camada de contexto entregue por todos os clientes. O nome fica
+reservado na raiz da configuração: um arquivo criado no lugar errado não derruba
+mais o arquivo do usuário.
+
+Documentação nova: um guia de onde o agente grava o que aprende, a explicação do
+motivo, o guia para corrigir instalações que já usam a memória da ferramenta e a
+ADR da decisão.
+
+### Adicionado — guia de backup do Koine, do Paseo e das skills
+
+O guia [Fazer o backup do Koine](docs/guias/fazer-backup-do-koine.md) diz o que
+perder, o que guardar, onde, de quanto em quanto tempo e como restaurar e provar
+que restaurou. Traz um script de Python (o guia é a fonte dele; não é comando do
+Koine) que mede, monta, envia cifrado, restaura e limpa as cópias `.bak`. Cobre
+três casos que enganam: a skill de usuário que só existe na pasta do cliente, a
+skill que é link e o banco do Paseo em uso.
+
+### Adicionado — guia e skill de transferência de conhecimento entre agentes
+
+O guia [Transferir conhecimento entre agentes](docs/guias/transferir-conhecimento-entre-agentes.md)
+e a skill `/kn-06-transfere-conhecimento` levam o que um agente sabe de alguns
+projetos para o agente de outra pessoa, com a decisão da dona item a item. Na
+origem, a skill verifica a memória da ferramenta, inventaria o que cada projeto
+precisa, lista o dado sensível e a credencial e monta um pacote com manifesto e
+roteiro. No destino, confere o pacote, aponta o que colide (escopo, domínio,
+agente, skill, caminho da origem) e destila por acréscimo nos arquivos do dono.
+Credencial, rotina agendada, histórico do git, cópias `.bak` e o vault não
+passam. O script de Python fica ao lado do `SKILL.md` e dentro do guia (não é
+comando do Koine). Provado em máquinas de teste no Linux, no macOS e no
+Windows; a execução entre duas pessoas reais ainda não foi feita.
+
+### Adicionado — aviso de peso do contexto e troca do arquivo destilado
+
+O contexto que o agente recebe passa a trazer uma seção «Peso do contexto» quando
+uma camada (usuário, ambiente, agente, escopo, referências ou contexto da pasta)
+passa do máximo recomendado. O agente avisa o usuário uma vez e, em rotina
+agendada sem humano, registra o aviso onde a rotina registra o que encontra. O
+aviso vale para os cinco clientes, no lançamento e no `koine gerar`; o modo skills
+(sem Python) não o recebe. O `koine validar` mostra o mesmo cálculo por camada, sem
+escrever nada e sem mudar o código de saída. O arquivo do Koine e o agente Hermes
+são medidos e nunca alertam.
+
+Novo `koine trocar` (`preparar` e `aplicar`): troca um arquivo de contexto pelo
+destilado depois de conferir o hash do original, a ficha do destilado e o relatório
+da auditoria, deixa o original em `.bak` e preserva o fim de linha.
+
+O índice de um escopo que pula uma subpasta (por ser a pasta-referências de outro escopo, ou por ter índice próprio) agora diz isso numa linha do próprio índice, antes das entradas, e um arquivo de escopo malformado deixa de impedir o índice dos outros.
+
+### Adicionado — guia e skill de destilação do contexto
+
+O guia [Destilar o contexto](docs/guias/destilar-o-contexto.md), a explicação
+[Por que contexto grande custa](docs/explicacoes/por-que-contexto-grande-custa.md)
+e a skill `/kn-07-destila-contexto` conduzem a reescrita de um arquivo de
+contexto que cresceu demais (a pasta, o usuário, o agente ou o ambiente). O
+destilado nasce numa pasta de auditoria fora da configuração, os números são
+conferidos por comando, outro agente de contexto limpo (um cliente aberto fora do
+Koine, nunca um subagente, que herda o contexto da sessão) lê o original item a
+item, um teste de efeito compara o original e o destilado, e a troca é do
+`koine trocar`, com o original guardado em `.bak`. O script de Python fica ao lado
+do `SKILL.md`. A skill não roda no modo skills (sem Python e sem o comando
+`koine`).
+
+### Corrigido — o índice de um escopo não lista mais a pasta-referências de outro escopo
+
+Quando a pasta-referências de um escopo tinha dentro a pasta-referências de outro,
+o índice da de fora listava também tudo o que era da de dentro, e o contexto de
+toda sessão carregava o catálogo dos dois. Agora o índice pula a subpasta que outro
+escopo instalado declara como a dele; como reserva, também pula a que já tem
+`kn-indice-*.md` próprio, e o aviso nomeia a subpasta. Quem tem pastas aninhadas
+passa a ver menos entradas no índice (o que sai é do outro escopo). A
+`/kn-12-prepara-contexto` ganhou a mesma regra, para os dois modos gerarem o mesmo
+índice.
+
 ## [0.20.2] — 2026-10-07
 
 ### Corrigido — `/kn-17-trata-erro` encerrava em casos do catálogo cuja causa está em aberto

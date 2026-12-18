@@ -48,7 +48,7 @@ Se qualquer arquivo obrigatório faltar (escopo, usuário, KOINE.md, agente), **
 
 Gere um índice para **cada domínio da lista `dominios:` do CONTEXTO.md** (resolvida na Etapa 1) — e **só** para esses. Referência cujo `dominios` não casa com nenhum domínio declarado não gera índice novo (ver edge case). Para cada domínio declarado:
 
-1. Varra a `pasta-referencias` recursivamente. Ignore diretórios que começam com `.`. Na raiz da pasta, ignore `index.md`, `log.md` e arquivos que já começam com `kn-indice-`.
+1. Varra a `pasta-referencias` recursivamente. Ignore diretórios que começam com `.`. Na raiz da pasta, ignore `index.md`, `log.md` e arquivos que já começam com `kn-indice-`. **Não desça** em subpasta que seja a `pasta-referencias` declarada por **outro** escopo (leia cada `escopos/*.md` da configuração do Koine e compare os caminhos já resolvidos; a pasta igual à sua não conta, e declaração que não resolve não esconde nada) nem em subpasta que tenha `kn-indice-*.md` próprio — nos dois casos diga ao usuário qual subpasta ficou de fora **e escreva no índice, logo depois do título `## Entradas catalogadas no escopo` e antes das entradas, uma linha `> Subpasta \`<relativo>/\` não listada: <motivo>.` por subpasta pulada** (é a nota que o binário escreve; sem ela o agente não sabe o que ficou de fora). É a mesma regra do binário, e é ela que mantém os dois modos com o mesmo índice.
 2. Para cada `.md`, leia o frontmatter. Se não tiver frontmatter, registre para o aviso final e pule.
 3. Se o campo `dominios:` da referência **contém** o domínio corrente, inclua a entrada: o `path` relativo à `pasta-referencias` (com `/`) e a `description` do frontmatter.
 4. Ordene as entradas por `path` ascendente (ordenação estável, idêntica à do binário).
@@ -124,3 +124,4 @@ Reporte o resultado das três checagens ao usuário. Qualquer falha é explicita
 - **Não lança** o cliente IA — o usuário abre `claude` na pasta.
 - **Não sobe** na árvore de diretórios — opera só na pasta corrente e na pasta-referências do escopo dela.
 - **Não roda** em pasta bootstrap (`bootstrap: true`) — direciona para `/kn-01`.
+- **Não avisa o peso do contexto**: o aviso «Peso do contexto» é do binário, e a `/kn-07-destila-contexto` também **não roda no modo skills** (ela precisa do Python e do comando `koine`). Confira o peso pelo tamanho dos arquivos e, quando tiver o Koine instalado, destile com ela.

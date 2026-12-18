@@ -65,18 +65,26 @@ class ContextoMontado:
     # pasta de trabalho absoluta — preenchida por cli._montar_cm; adapters com
     # bundle externo (copilot, opencode) derivam slot e alvo de symlink dela.
     pasta_abs: str = ""
+    # Camada de ambiente do usuário: `<config>/ambiente/ambiente.md`, quando existe.
+    # Acrescenta ao KOINE.md e nunca o contradiz. Vazio = camada vazia, sem erro.
+    ambiente_path: str = ""
 
 
 def _achar_usuario(cfg: str) -> str:
-    mds = [f for f in os.listdir(cfg) if f.endswith(".md")]
+    mds = paths.md_de_usuario(cfg)
     if len(mds) != 1:
         raise ValueError(f"esperado 1 arquivo de usuário em {cfg}, achei {mds}")
     return os.path.join(cfg, mds[0])
 
 
 def _achar_usuario_opcional(cfg: str) -> str:
-    mds = [f for f in os.listdir(cfg) if f.endswith(".md")]
+    mds = paths.md_de_usuario(cfg)
     return os.path.join(cfg, mds[0]) if len(mds) == 1 else ""
+
+
+def _achar_ambiente(cfg: str) -> str:
+    p = os.path.join(cfg, "ambiente", "ambiente.md")
+    return p if os.path.isfile(p) else ""
 
 
 def _achar_agente(cfg: str, data: str, agente: str) -> str:
@@ -105,7 +113,7 @@ def _achar_agente(cfg: str, data: str, agente: str) -> str:
 
 
 def resolver(agente: str, pasta: str, sem_contexto: bool = False,
-             canal: bool = False) -> ContextoMontado:
+             canal: bool = False, normalizar_disco: bool = True) -> ContextoMontado:
     """Monta o contexto da sessão.
 
     `canal=True` marca invocação por máquina (orquestrador), e muda a POLÍTICA
@@ -113,6 +121,9 @@ def resolver(agente: str, pasta: str, sem_contexto: bool = False,
     terminal para ler mensagem nem prompt para redigitar: provider que sai com
     código não-zero é beco sem saída. Os dois viram sessão de bootstrap com a
     instrução do vault, e quem avisa é o agente (jd-task #709).
+
+    `normalizar_disco=False` monta o MESMO contexto sem escrever no disco: é o que
+    o `koine validar` usa para medir o peso, porque ele promete não escrever.
     """
     cfg, data = paths.config_dir(), paths.vault_dir()
     ctx_path = os.path.join(pasta, "CONTEXTO.md")
@@ -124,16 +135,18 @@ def resolver(agente: str, pasta: str, sem_contexto: bool = False,
         return ContextoMontado(
             bootstrap=True,
             usuario_path=_achar_usuario_opcional(cfg),
+            ambiente_path=_achar_ambiente(cfg),
             koine_path=os.path.join(data, "KOINE.md"),
             agente_path=os.path.join(data, "agentes", "hermes.md"),
             instrucao_path=_bootstrap.instrucao_pasta_fora_do_koine(data),
         )
-    fm, _ = frontmatter.ler_arquivo(ctx_path, normalizar_disco=True)
+    fm, _ = frontmatter.ler_arquivo(ctx_path, normalizar_disco=normalizar_disco)
 
     if fm.get("bootstrap"):
         return ContextoMontado(
             bootstrap=True,
             usuario_path=_achar_usuario_opcional(cfg),
+            ambiente_path=_achar_ambiente(cfg),
             koine_path=os.path.join(data, "KOINE.md"),
             agente_path=os.path.join(data, "agentes", "hermes.md"),
             contexto_path=ctx_path,
@@ -146,6 +159,7 @@ def resolver(agente: str, pasta: str, sem_contexto: bool = False,
         return ContextoMontado(
             bootstrap=True,
             usuario_path=_achar_usuario_opcional(cfg),
+            ambiente_path=_achar_ambiente(cfg),
             koine_path=os.path.join(data, "KOINE.md"),
             agente_path=os.path.join(data, "agentes", "hermes.md"),
             contexto_path=ctx_path,
@@ -163,13 +177,14 @@ def resolver(agente: str, pasta: str, sem_contexto: bool = False,
         return ContextoMontado(
             bootstrap=True,
             usuario_path=_achar_usuario_opcional(cfg),
+            ambiente_path=_achar_ambiente(cfg),
             koine_path=os.path.join(data, "KOINE.md"),
             agente_path=os.path.join(data, "agentes", "hermes.md"),
             contexto_path=ctx_path,
             instrucao_path=_bootstrap.instrucao_escopo_inexistente(data),
             escopo_ausente=escopo_slug,
         )
-    efm, _ = frontmatter.ler_arquivo(esc_path, normalizar_disco=True)
+    efm, _ = frontmatter.ler_arquivo(esc_path, normalizar_disco=normalizar_disco)
     escopo = schema.Escopo.from_fm(efm)
     refs = paths.resolver_tagged(escopo.pasta_referencias)
 
@@ -194,6 +209,7 @@ def resolver(agente: str, pasta: str, sem_contexto: bool = False,
         return ContextoMontado(
             bootstrap=True,
             usuario_path=_achar_usuario_opcional(cfg),
+            ambiente_path=_achar_ambiente(cfg),
             koine_path=os.path.join(data, "KOINE.md"),
             agente_path=os.path.join(data, "agentes", "hermes.md"),
             contexto_path=ctx_path,
@@ -205,6 +221,7 @@ def resolver(agente: str, pasta: str, sem_contexto: bool = False,
 
     return ContextoMontado(
         usuario_path=_achar_usuario(cfg),
+        ambiente_path=_achar_ambiente(cfg),
         koine_path=os.path.join(data, "KOINE.md"),
         agente_path=agente_path,
         escopo_path=esc_path,

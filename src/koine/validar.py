@@ -289,3 +289,88 @@ def relatorio_correcao(corrigidos: list[Achado], pendentes: list[Achado]) -> str
     linhas.append(relatorio(pendentes).rstrip("\n") if pendentes
                   else "Nada pendente.")
     return "\n".join(linhas) + "\n"
+
+
+def memorias_dos_alvos(alvos: list[str], cfg: str) -> list:
+    """Memória da ferramenta dos projetos a que os alvos pertencem. Informativo:
+    não é `Achado`, não entra na contagem nem no código de saída — memória da
+    ferramenta não é defeito de arquivo da pasta, e o `validar` é gate de
+    script. Um item por diretório de memória, mesmo com vários alvos. Usa a
+    MESMA decisão do lançamento (`avaliar`): quem desligou a trava não recebe
+    aviso de uma trava que não vale para ele."""
+    from koine import agente as _a
+    from koine import memoria_ferramenta as _mf
+    usuario = _a.usuario_path(cfg)
+    vistos, achadas = set(), []
+    for alvo in alvos:
+        if not os.path.isdir(alvo):
+            continue
+        d = _mf.avaliar(os.path.abspath(alvo), usuario)
+        if d.avisar and d.memoria.diretorio not in vistos:
+            vistos.add(d.memoria.diretorio)
+            achadas.append(d.memoria)
+    return achadas
+
+
+def relatorio_memoria(memorias: list) -> str:
+    """Seção do relatório. Vazia quando não há memória (zero falso positivo)."""
+    if not memorias:
+        return ""
+    import time
+    linhas = [f"Memória da ferramenta: {len(memorias)} projeto(s) com memória.\n"]
+    for m in memorias:
+        linhas.append(f"  ⚠ {m.raiz_do_projeto}")
+        linhas.append(f"      {m.diretorio}")
+        for nome, instante in m.arquivos:
+            quando = time.strftime("%Y-%m-%d %H:%M", time.localtime(instante))
+            linhas.append(f"        {nome} ({quando})")
+        linhas.append("      O Claude Code guarda isto fora do Koine, e a trava não vale")
+        linhas.append("      enquanto a memória existir. Migre para os arquivos do Koine:")
+        linhas.append("      guia corrigir-instalacao-com-memoria-da-ferramenta:")
+        linhas.append("      https://github.com/jrunic/koine/blob/main/docs/guias/"
+                      "corrigir-instalacao-com-memoria-da-ferramenta.md")
+    return "\n".join(linhas) + "\n"
+
+
+def pesos_da_pasta(pasta: str) -> list:
+    """O peso por camada da sessão que esta pasta abriria, pela MESMA medida do
+    launch (`peso`) e sem escrever nada: o contexto é montado com `normalizar_disco`
+    desligado e o ruído de reparo do frontmatter vai para o ralo. O índice medido é
+    o que está em disco; o launch o regenera antes de medir, então um índice velho
+    aparece aqui como era na última sessão."""
+    import contextlib
+    import io
+
+    from koine import contexto as _contexto
+    from koine import peso
+    try:
+        with contextlib.redirect_stderr(io.StringIO()):
+            cm = _contexto.resolver("", os.path.abspath(pasta), canal=True,
+                                    normalizar_disco=False)
+        return peso.de_cm(cm)
+    except Exception:
+        return []
+
+
+def relatorio_peso(alvos: list) -> str:
+    """Seção informativa do relatório: não é `Achado`, não entra na contagem nem no
+    código de saída. Vazia quando nenhum alvo é uma pasta que se consiga medir."""
+    from koine import peso
+    blocos = []
+    for alvo in alvos:
+        camadas = pesos_da_pasta(alvo) if os.path.isdir(alvo) else []
+        if not camadas:
+            continue
+        linhas = [f"Peso do contexto — {alvo}:"]
+        for c in camadas:
+            marca = ""
+            if c.limite is None:
+                marca = " (não alerta: mora no vault)"
+            elif c.excedeu:
+                marca = f"  ← ACIMA do máximo de {c.limite / 1024:.1f} KB"
+            linhas.append(f"  {c.nome}: {c.bytes / 1024:.1f} KB{marca}")
+        if any(c.excedeu for c in camadas):
+            linhas.append("  A destilação do contexto é necessária (`/kn-07-destila-contexto`).")
+        linhas.append("  Os índices são medidos como estão em disco; o launch os regenera antes de medir.")
+        blocos.append("\n".join(linhas))
+    return ("\n" + "\n\n".join(blocos) + "\n") if blocos else ""

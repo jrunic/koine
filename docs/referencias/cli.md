@@ -116,9 +116,22 @@ O critério de "sem ficha" é o mesmo que o launch usa para decidir se auto-guia
 
 Sai `0` quando não há nada a corrigir e `1` quando há — serve de gate em script.
 
+Quando o projeto da pasta tem memória guardada pelo Claude Code, o relatório termina com uma seção `Memória da ferramenta:` (a raiz do projeto, o diretório da memória e a data de cada arquivo). A seção é **informativa**: não conta como achado e **não muda o código de saída**. Quem desligou a trava (`memoria-da-ferramenta: livre`) não a recebe. O guia [Corrigir uma instalação que usa a memória da ferramenta](../guias/corrigir-instalacao-com-memoria-da-ferramenta.md) diz como migrar o conteúdo.
+
 Com `--corrigir`, os arquivos **reparáveis** são normalizados no disco: o valor ganha aspas, o original vai para `<arquivo>.bak` e o resto do arquivo fica byte a byte igual. Os **inválidos** e os **sem ficha** nunca são reescritos: o Koine só mexe no que sabe consertar, e continua saindo `1` enquanto sobrar algum. Escolher o escopo de uma pasta é decisão do usuário e não se chuta — a saída ali é abrir sessão na pasta e deixar o Hermes repor a ficha preservando o conteúdo.
 
 Os arquivos de configuração que o launch carrega (`CONTEXTO.md` da pasta, escopo, domínio) já são normalizados sozinhos ao abrir a sessão. A pasta-referências fica de fora do automático de propósito: reescrever a sua base de conhecimento é coisa que o Koine só faz quando você pede.
+
+Para cada pasta dada, o relatório traz também a seção `Peso do contexto:`, com o tamanho em KB de cada camada da sessão que a pasta abriria (usuário, ambiente, agente, escopo, referências, contexto da pasta) e a marca `ACIMA` nas que passaram do máximo recomendado. É a mesma medida que o launch usa para avisar o agente, e é **informativa**: não conta como achado e não muda o código de saída. Os índices são medidos como estão no disco, sem regenerar; o launch os regenera antes de medir. O arquivo do Koine e o agente Hermes moram no vault instalado, aparecem na lista e nunca alertam.
+
+### `koine trocar preparar <arquivo> <pasta-de-auditoria> --tipo <tipo>` e `koine trocar aplicar <pasta-de-auditoria>`
+
+A troca de um arquivo de contexto (`contexto`, `usuario`, `agente` ou `ambiente`) pelo seu destilado, sem perder o original. É o último passo da destilação do contexto.
+
+- **`preparar`** copia o arquivo para a pasta de auditoria (que precisa estar vazia ou não existir, e ficar **fora** da configuração do Koine e de qualquer pasta-referências), grava o `MANIFESTO.json` (hash do original, marcador sorteado, caminho do alvo) e imprime o marcador.
+- **`aplicar`** confere e só então troca: o arquivo vivo não pode ter mudado desde o `preparar`; o `destilado.md` precisa carregar a mesma ficha (frontmatter) do original; o `relatorio.json` do auditor precisa ser desta pasta (marcador) e do destilado atual (hash); e nenhum erro, invenção ou omissão alta ou média pode estar `aberto`. Valor que o comando não reconhece (tipo, gravidade ou situação fora dos possíveis, item sem `id`) é entrada inválida (`2`), nunca "não aberto"; `cortado-de-proposito` só fecha omissão média, e erro, invenção e omissão alta têm de voltar ao destilado (`resolvido`). A cópia do original vai para `<arquivo>.bak` (livre: nunca sobrescreve um `.bak` anterior), a troca é atômica e o fim de linha do original é preservado. Recusa link simbólico e arquivo do vault instalado.
+
+Códigos de saída: `0` trocado; `2` entrada inválida; `10` falha de escrita (o original continua como estava); `12` alvo ou pasta proibidos; `13` o original mudou desde o `preparar`; `14` ficha do destilado diferente da do original; `15` relatório de outra pasta ou de um destilado que mudou; `16` itens em aberto no relatório.
 
 ### `koine paseo-workspace <pasta> [--titulo <nome>] [--projeto <nome>]`
 
@@ -330,6 +343,7 @@ Harnesses suportados:
   escopos/<slug>.md
   dominios/<dom>.md
   agentes/<nome>.md
+  ambiente/ambiente.md          # fatos do ambiente do usuário (camada de contexto)
   aliases.json
 ~/.cache/koine/                 # cache descartável (XDG_CACHE_HOME)
   copilot-bundles/<slot>/
@@ -337,3 +351,10 @@ Harnesses suportados:
 ```
 
 XDG vars (`XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME`) são respeitadas em todos os SOs (inclusive macOS e Windows). Ver ADR [`20260621-estrutura-config-koine.md`](../decisoes/20260621-estrutura-config-koine.md).
+
+### Campos opcionais do arquivo do usuário
+
+O arquivo do usuário (`~/.config/koine/<nome>.md`) aceita, no bloco do topo:
+
+- `agente-default:` — o agente que abre quando nem o comando nem a pasta dizem qual (grava-se com `koine definir-agente --default`).
+- `memoria-da-ferramenta: livre` — desliga a trava que impede o Claude Code de gravar memória própria. Sem o campo, ou com outro valor, a trava vale onde o projeto não tem memória. Ver [Por que o agente não usa a memória da ferramenta](../explicacoes/por-que-o-agente-nao-usa-a-memoria-da-ferramenta.md).

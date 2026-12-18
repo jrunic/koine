@@ -32,6 +32,7 @@ tags: [arquitetura, koine, python, cli]
 | `src/koine/skills.py` | Detecção de harnesses no PATH + instalação de skills `kn-*` por harness |
 | `src/koine/escrita.py` | Política única de escrita na pasta do usuário — marcador, `.bak`, troca atômica |
 | `src/koine/estoque.py` | O que o mecanismo anterior deixou na pasta, e o que pode sair |
+| `src/koine/memoria_ferramenta.py` | Onde o Claude Code guarda a memória do projeto, se ela existe, e a decisão de travar, avisar ou deixar livre |
 | `src/koine/conflito.py` | Porta do `conflito.go`; delega a política para `escrita.py` |
 | `src/koine/launch.py` | Lançamento do cliente IA (`execvpe`) com env/args do `Lancamento` |
 | `src/koine/pasta.py` | Resolução de pasta em cascata (pwd, alias, path direto, fuzzy) |
@@ -108,6 +109,7 @@ adapter).
   escopos/<slug>.md
   dominios/<dom>.md
   agentes/<nome>.md
+  ambiente/ambiente.md          # fatos do ambiente do usuário (camada de contexto)
   aliases.json
 ~/.cache/koine/                 # cache descartável (XDG_CACHE_HOME)
 ```

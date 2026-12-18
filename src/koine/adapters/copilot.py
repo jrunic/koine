@@ -18,6 +18,8 @@ ACEITA_SHELL = (shell.PWSH, shell.POWERSHELL)
 # invoca com `--acp`, do cwd do workspace.
 PASEO = _paseo.Rota(extends="copilot")
 
+SEM_ALERTA_DE_PESO = "Nenhuma camada do contexto desta sessão passou do máximo recomendado.\n"
+
 
 def renderizar(cm: ContextoMontado) -> Lancamento:
     """Porta de harness.Copilot.Renderizar (copilot.go).
@@ -54,8 +56,18 @@ def renderizar(cm: ContextoMontado) -> Lancamento:
     if cm.koine_path:
         lanc.arquivos_externos[os.path.join(instr, "koine.instructions.md")] = \
             render.wrapar_instructions(_ler(cm.koine_path))
+    if cm.ambiente_path:
+        lanc.arquivos_externos[os.path.join(instr, "ambiente.instructions.md")] = \
+            render.wrapar_instructions(_ler(cm.ambiente_path))
     lanc.arquivos_externos[os.path.join(instr, "agente.instructions.md")] = \
         render.wrapar_instructions(_ler(cm.agente_path))
+
+    # O alerta de peso mora em arquivo PRÓPRIO e é reescrito a CADA sessão (a linha
+    # neutra ocupa o lugar quando não há alerta): o cliente carrega todo
+    # `*.instructions.md` do diretório e o slot nunca é limpo, então um arquivo que
+    # só existisse quando há alerta continuaria carregado depois da destilação.
+    lanc.arquivos_externos[os.path.join(instr, "peso.instructions.md")] = \
+        render.wrapar_instructions(render.alerta_de_peso(cm) or SEM_ALERTA_DE_PESO)
 
     if cm.instrucao_path:
         lanc.arquivos_externos[os.path.join(instr, "instrucao.instructions.md")] = \
@@ -72,7 +84,7 @@ def renderizar(cm: ContextoMontado) -> Lancamento:
         lanc.arquivos_externos[os.path.join(instr, "contexto.instructions.md")] = \
             render.wrapar_instructions(
                 _ler(cm.contexto_path) + "\n\n"
-                + render.prosa_sessao(cm, "kn-copilot <agente> ."))
+                + render.prosa_sessao(cm, "kn-copilot <agente> .", com_alerta=False))
     if cm.bootstrap:
         return lanc
 

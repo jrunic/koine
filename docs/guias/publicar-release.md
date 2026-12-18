@@ -74,6 +74,10 @@ Pré-1.0, **feature vai no minor**, correção isolada no patch. `_version.py` e
 `pyproject.toml` precisam concordar — o CI compara com a tag até o primeiro hífen e
 **falha** se divergirem.
 
+### 1.3.1 Os caminhos que o guia de backup cita
+
+O guia [Fazer o backup do Koine](fazer-backup-do-koine.md) nomeia a pasta de configuração, a de dados, a de cache, a pasta do Paseo e as pastas de skills de cada cliente. A guarda de teste cobre só as pastas de skills. Se a release mexe em `paths.py`, `instalar.py` ou `paseo_ambiente.py`, confira à mão as outras quatro raízes e as variáveis que as deslocam (`XDG_*` e `PASEO_HOME`) contra o guia.
+
 ### 1.4 O CHANGELOG
 
 Existe teste que cobra a seção `## [<versão>]` para versão sem hífen. Ele reprova a

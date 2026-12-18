@@ -30,17 +30,103 @@ def cortar_descricao(desc: str) -> str:
     return desc[:LIMITE_DESCRICAO] + MARCA_DE_CORTE
 
 
-def gerar(pasta_refs: str, dominios: list[str]) -> None:
+def _norm(caminho: str) -> str:
+    """Forma comparável de um caminho: resolvido (links, `..`, barra final) e, no
+    Windows, sem diferença de caixa. Comparar texto cru reprovou a rc1 da 0.12.0."""
+    return os.path.normcase(os.path.realpath(caminho))
+
+
+def pastas_referencias_declaradas(cfg: str) -> set:
+    """Todas as pastas-referências declaradas pelos escopos instalados, já na forma
+    comparável. Declaração que não resolve (arquivo torto, sem `pasta-referencias`,
+    sem prefixo, valor que não é texto) não entra: não se adivinha. A pasta do
+    próprio escopo também está aqui, e não atrapalha: `_pular` só olha SUBpastas, e
+    a raiz nunca é uma delas.
+
+    É leitura acessória de arquivo de TERCEIRO (outro escopo): qualquer falha dele é
+    dado ruim e não derruba o launch de todas as pastas (por isso `Exception`)."""
+    try:
+        nomes = sorted(os.listdir(os.path.join(cfg, "escopos")))
+    except OSError:
+        return set()
+    achadas = set()
+    for nome in nomes:
+        if not nome.endswith(".md"):
+            continue
+        try:
+            with open(os.path.join(cfg, "escopos", nome), encoding="utf-8") as f:
+                fm, _, _ = frontmatter.analisar(f.read())
+            tag = schema.Escopo.from_fm(fm).pasta_referencias
+            if not isinstance(tag, str) or not tag:
+                continue
+            achadas.add(_norm(paths.resolver_tagged(tag)))
+        except Exception:
+            continue
+    return achadas
+
+
+def _tem_indice_proprio(pasta: str) -> bool:
+    try:
+        return any(f.startswith("kn-indice-") and f.endswith(".md") for f in os.listdir(pasta))
+    except OSError:
+        return False
+
+
+DECLARADA = "declarada"
+RESERVA = "reserva"
+
+
+def _pular(pasta: str, outras: set):
+    """Por que a subpasta fica de fora do índice, ou None. Sinal principal: ela é a
+    pasta-referências declarada por outro escopo (`DECLARADA`). Reserva: ela tem
+    `kn-indice-*.md` próprio (`RESERVA`), o que não distingue escopo vivo de apagado:
+    por isso o fato vai para o próprio índice, e não só para o stderr."""
+    if _norm(pasta) in outras:
+        return DECLARADA
+    if _tem_indice_proprio(pasta):
+        return RESERVA
+    return None
+
+
+def _marca_da_nota(rel: str) -> str:
+    return f"> Subpasta `{rel}/` não listada"
+
+
+def _nota(rel: str, motivo: str) -> str:
+    por = ("é a pasta-referências de outro escopo" if motivo == DECLARADA
+           else "tem índice próprio (de outro escopo, ou de um escopo já apagado)")
+    return f"{_marca_da_nota(rel)}: {por}."
+
+
+def gerar(pasta_refs: str, dominios: list[str], outras_refs: tuple | None = None) -> None:
     """Materializa kn-indice-<dom>.md para cada domínio declarado.
+
+    `outras_refs`: pastas-referências de outros escopos, para não descer nelas.
+    `None` (o default) as lê da configuração instalada.
 
     Reproduz internal/indice/gerador.go: varre pasta_refs, agrupa refs por
     domínio declarado no frontmatter, ordena por path relativo e escreve o
     header (tipo/dominio/gerado/entradas) + sinopse + entradas catalogadas.
     """
     entradas: dict[str, list[tuple[str, str]]] = {d: [] for d in dominios}
+    if outras_refs is None:
+        outras_refs = pastas_referencias_declaradas(paths.config_dir())
+    outras_refs = set(outras_refs)
+    puladas = []
     for raiz, subdirs, arqs in os.walk(pasta_refs):
-        # não descer em diretórios ocultos (paridade com fs.SkipDir do Go)
-        subdirs[:] = [s for s in subdirs if not s.startswith(".")]
+        # não descer em diretórios ocultos (paridade com fs.SkipDir do Go) nem na
+        # pasta-referências de OUTRO escopo (#1385)
+        mantidos = []
+        for sub in sorted(subdirs):
+            if sub.startswith("."):
+                continue
+            cam = os.path.join(raiz, sub)
+            motivo = _pular(cam, outras_refs)
+            if motivo:
+                puladas.append((os.path.relpath(cam, pasta_refs).replace(os.sep, "/"), motivo))
+            else:
+                mantidos.append(sub)
+        subdirs[:] = mantidos
         for a in sorted(arqs):
             if not a.endswith(".md"):
                 continue
@@ -69,10 +155,30 @@ def gerar(pasta_refs: str, dominios: list[str]) -> None:
                     entradas[d].append((rel, fm.get("description", "") or ""))
 
     cfg = paths.config_dir()
+    notas = [_nota(rel, motivo) for rel, motivo in puladas]
+    for rel, motivo in puladas:
+        # o aviso da reserva só sai na primeira vez: quando a nota já está no índice
+        # gerado antes, repeti-lo a cada launch é ruído
+        if motivo == RESERVA and not _nota_ja_no_indice(pasta_refs, dominios, rel):
+            print(f"aviso: {rel}/ ficou fora do índice: tem índice próprio "
+                  f"(kn-indice-*.md) e nenhum escopo instalado a declara. Se o escopo "
+                  f"dela foi apagado, remova os kn-indice-*.md dela.", file=sys.stderr)
     for d in dominios:
         sinopse = _ler_sinopse(cfg, d)
         itens = sorted(entradas[d], key=lambda e: e[0])
-        _escrever(os.path.join(pasta_refs, f"kn-indice-{d}.md"), d, sinopse, itens)
+        _escrever(os.path.join(pasta_refs, f"kn-indice-{d}.md"), d, sinopse, itens, notas)
+
+
+def _nota_ja_no_indice(pasta_refs: str, dominios: list, rel: str) -> bool:
+    marca = _marca_da_nota(rel)
+    for d in dominios:
+        try:
+            with open(os.path.join(pasta_refs, f"kn-indice-{d}.md"), encoding="utf-8") as f:
+                if marca in f.read():
+                    return True
+        except OSError:
+            continue
+    return False
 
 
 def _ler_sinopse(cfg: str, dom: str) -> str:
@@ -93,7 +199,7 @@ def _ler_sinopse(cfg: str, dom: str) -> str:
     return sinopse
 
 
-def _escrever(path, dom, sinopse, itens):
+def _escrever(path, dom, sinopse, itens, notas=()):
     linhas = frontmatter.compor({
         "tipo": "indice",
         "dominio": dom,
@@ -106,7 +212,7 @@ def _escrever(path, dom, sinopse, itens):
         sinopse,
         "## Entradas catalogadas no escopo",
         "",
-    ]
+    ] + ([n for n in notas] + [""] if notas else [])
     if not itens:
         linhas.append("_Nenhuma referência catalogada neste domínio._")
     else:

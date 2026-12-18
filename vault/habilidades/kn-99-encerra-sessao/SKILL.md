@@ -77,6 +77,7 @@ Aguarde correções. Não economize aqui — síntese mal feita prejudica todas 
 - **Domínio do usuário precisa refino?** (sinopse imprecisa, edge case novo a registrar, campos recomendados a ajustar) → `/kn-02-mantem-catalogo` Fluxo 4b.
 - **Feedback sobre o método Koine em si?** (algo do método em si — KOINE.md, conceitos canônicos, Hermes, skills `kn-*`) → registrar no diário com tag clara; Onda 1 não tem path de feedback automatizado, fica como pendência externa.
 - **Tarefa emergiu para outro escopo ou ação externa?** → registrar no diário; orientar o usuário a abrir no sistema dele.
+- **Você quis lembrar algo para sessões futuras?** (algo que esta sessão aprendeu e que você gravaria na memória da ferramenta) → **nunca a memória da ferramenta**. O destino vem da natureza do dado, pela tabela do `KOINE.md` (seção «Onde gravar o que você aprende»). Dado que já foi para um destino pelos itens acima não se repete aqui.
 - **Nada a distribuir?** (sessão exploratória sem produção) → ok, diário curto registrando exploração.
 
 Decisões de distribuição que exigem invocar outra skill: pergunte se o usuário quer fazer agora ou anotar pendência. Default: **agora**, porque o contexto está quente.
@@ -95,6 +96,7 @@ Decisões de distribuição que exigem invocar outra skill: pergunte se o usuár
 | Padrão/restrição da pasta de trabalho | edita `<pasta>/CONTEXTO.md` direto (sem skill) |
 | Sinopse/edge-case de domínio do usuário | `/kn-02-mantem-catalogo` Fluxo 4b |
 | Feedback sobre o método Koine em si | diário + pendência externa |
+| O agente quis lembrar algo | o destino pela natureza do dado (tabela do `KOINE.md`), nunca a memória da ferramenta |
 | Tarefa para outro escopo / fora do Koine | diário + sistema externo do usuário |
 | Nada generalizável (sessão exploratória) | diário curto |
 
@@ -185,6 +187,20 @@ pasta, e aí ninguém lembra o que estava escrito lá.
 
 Se o comando não existir na máquina (instalação antiga), confira à mão: o
 arquivo começa com `---` e tem a linha `escopo:`.
+
+**Memória da ferramenta.** O mesmo comando informa, ao final, uma seção
+`Memória da ferramenta:` quando o projeto desta pasta tem memória guardada pelo
+cliente. Se ela aparecer, mostre ao usuário o caminho e a data de cada arquivo
+que o comando lista, e diga que o agente não usa essa memória: o que esta
+sessão aprendeu já foi distribuído pela Rodada 2. (Quem desligou a trava com
+`memoria-da-ferramenta: livre` não recebe a seção.) Aponte o guia
+`corrigir-instalacao-com-memoria-da-ferramenta`, que não vai no pacote
+instalado e mora no repositório do Koine:
+https://github.com/jrunic/koine/blob/main/docs/guias/corrigir-instalacao-com-memoria-da-ferramenta.md
+**Não leia nem apague a pasta de memória por conta própria.** Sem o comando
+(instalação antiga, ou o modo skills, que não tem `koine`), esta rodada não
+confere memória: diga isso ao usuário em uma linha, em vez de procurar a pasta
+à mão.
 
 ### Rodada 6 — Fechamento
 

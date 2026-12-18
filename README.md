@@ -114,6 +114,8 @@ Distribuídas no vault e disponíveis após `koine instalar`:
 | `/kn-03-cria-agente` | Criar novo agente operacional especializado em um tipo de trabalho |
 | `/kn-04-conecta-o-paseo` | Preparar o acesso de fora do computador — opcional, só para quem vai operar do celular |
 | `/kn-05-cria-skill` | Criar skill própria para um fluxo de trabalho recorrente que nenhuma skill shipped cobre |
+| `/kn-06-transfere-conhecimento` | Levar o conhecimento de um agente para o agente de outra pessoa, por projetos escolhidos |
+| `/kn-07-destila-contexto` | Reescrever mais curto um arquivo de contexto que cresceu demais, com auditoria independente e cópia do original |
 | `/kn-11-mantem-referencia` | Catalogar conhecimento (pessoa, decisão, aprendizado) durante o trabalho |
 | `/kn-12-prepara-contexto` | Materializar o contexto na pasta e regenerar os índices de domínio sem o binário (modo skills) |
 | `/kn-13-sabatina-plano` | Sabatinar um plano ou processo — entrevista que confere o que você afirma contra a evidência real |
@@ -168,7 +170,7 @@ descartável e vive em `~/.cache/koine/`.
 **Quer usar do celular?** [Tutorial — acesso pelo celular](docs/tutoriais/acesso-pelo-celular.md)
 
 - [Tutoriais](docs/tutoriais/) — passo a passo para começar
-- [Guias](docs/guias/) — como resolver problemas específicos, incluindo [a marca do escopo](docs/guias/marca-do-escopo.md) (família `kn-2N`: pré-requisitos, ordem de uso, o que cada skill produz) e [sabatinar um processo](docs/guias/sabatinar-um-processo.md) (como preparar e conduzir a `/kn-13`); para o acesso remoto, [o guia](docs/guias/acesso-remoto.md) e [voz em português com serviço pago](docs/guias/voz-com-openai.md)
+- [Guias](docs/guias/) — como resolver problemas específicos, incluindo [a marca do escopo](docs/guias/marca-do-escopo.md) (família `kn-2N`: pré-requisitos, ordem de uso, o que cada skill produz) [sabatinar um processo](docs/guias/sabatinar-um-processo.md) (como preparar e conduzir a `/kn-13`) e [transferir conhecimento entre agentes](docs/guias/transferir-conhecimento-entre-agentes.md) (levar os projetos de um agente para o de outra pessoa); para o acesso remoto, [o guia](docs/guias/acesso-remoto.md) e [voz em português com serviço pago](docs/guias/voz-com-openai.md)
 - [Referências](docs/referencias/) — CLI, schema do `CONTEXTO.md`, habilidades, [o que o Koine escreve no orquestrador](docs/referencias/paseo.md), formato OKF
 - [Explicações](docs/explicacoes/) — por que cada decisão de design, incluindo [por que um orquestrador de sessões](docs/explicacoes/por-que-paseo.md)
 - [Decisões](docs/decisoes/) — ADRs

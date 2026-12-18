@@ -37,6 +37,8 @@ invente nome; não use `-hermes` por default.
 
 Prompt em aspas simples, sem crase.
 
+Diga no prompt **onde a rotina registra o que encontra** (um arquivo, ou a própria saída): é ali que o agente registra o aviso «Peso do contexto», quando o contexto da sessão o trouxer.
+
 ```
 paseo schedule create 'o trabalho' --provider <provider-do-info> --cwd /caminho/absoluto/da/pasta --cron '0 9 * * 1' --timezone <IANA-do-usuario>
 ```

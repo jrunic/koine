@@ -41,7 +41,7 @@ Para trabalhar bem, um agente de IA precisa de seis tipos de informação:
 - **Contexto** — do que se trata esta pasta de trabalho específica
 - **Habilidades** — quais skills estão disponíveis e onde ficam
 
-Koine distribui essas seis categorias em quatro camadas que podem evoluir de forma independente:
+Koine distribui essas seis categorias em quatro camadas que podem evoluir de forma independente (o `ambiente.md` do usuário, que acrescenta ao `KOINE.md` os fatos do ambiente dele, é entregue junto da camada do usuário):
 
 | Camada | O que entrega | Pode ser trocada ou expandida? |
 |---|---|---|

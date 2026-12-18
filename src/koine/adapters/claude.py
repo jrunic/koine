@@ -1,7 +1,7 @@
 import os
 import sys
 
-from koine import cache, render, shell
+from koine import cache, memoria_ferramenta, render, shell
 from koine import paseo as _paseo
 from koine.contexto import ContextoMontado
 from koine.lancamento import Lancamento
@@ -34,6 +34,12 @@ def renderizar(cm: ContextoMontado) -> Lancamento:
     bundle = cache.caminho_bundle(
         "claude-bundles", cache.slot_sessao(cm.pasta_abs, render.agente_de(cm)))
     env = {"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD": "1"}
+    # Trava da memória da ferramenta (tema 3). A chave do cliente desliga a
+    # gravação E a leitura (medido em 16/12/2026), então só vale onde o projeto
+    # não tem memória — `avaliar` decide, e o aviso do lançamento usa a mesma
+    # resposta. Fonte única da trava: o provider do Paseo não carrega cópia.
+    if memoria_ferramenta.avaliar(cm.pasta_abs, cm.usuario_path).travar:
+        env[memoria_ferramenta.VARIAVEL_DE_TRAVA] = "1"
     if sys.platform == "win32" and not shell.powershell_executa():
         # Medido em 28/08/2026: com Git Bash instalado o Claude ainda carrega a
         # ferramenta PowerShell, e onde a política nega o powershell.exe ela não
