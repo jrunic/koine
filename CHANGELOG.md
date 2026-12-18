@@ -70,8 +70,6 @@ Novo `koine trocar` (`preparar` e `aplicar`): troca um arquivo de contexto pelo
 destilado depois de conferir o hash do original, a ficha do destilado e o relatório
 da auditoria, deixa o original em `.bak` e preserva o fim de linha.
 
-O índice de um escopo que pula uma subpasta (por ser a pasta-referências de outro escopo, ou por ter índice próprio) agora diz isso numa linha do próprio índice, antes das entradas, e um arquivo de escopo malformado deixa de impedir o índice dos outros.
-
 ### Adicionado — guia e skill de destilação do contexto
 
 O guia [Destilar o contexto](docs/guias/destilar-o-contexto.md), a explicação
@@ -92,10 +90,15 @@ Quando a pasta-referências de um escopo tinha dentro a pasta-referências de ou
 o índice da de fora listava também tudo o que era da de dentro, e o contexto de
 toda sessão carregava o catálogo dos dois. Agora o índice pula a subpasta que outro
 escopo instalado declara como a dele; como reserva, também pula a que já tem
-`kn-indice-*.md` próprio, e o aviso nomeia a subpasta. Quem tem pastas aninhadas
-passa a ver menos entradas no índice (o que sai é do outro escopo). A
-`/kn-12-prepara-contexto` ganhou a mesma regra, para os dois modos gerarem o mesmo
-índice.
+`kn-indice-*.md` próprio, e o aviso nomeia a subpasta. A subpasta pulada também
+passa a aparecer numa linha do próprio índice, antes das entradas, para o agente
+saber o que ficou de fora mesmo quando o aviso do terminal não chega (sessão
+remota); o aviso do terminal não se repete enquanto a linha já está lá. Quem tem
+pastas aninhadas passa a ver menos entradas no índice (o que sai é do outro
+escopo) e uma linha a mais por subpasta pulada. Um arquivo de escopo malformado
+(o campo da pasta-referências sem ser texto) deixa de impedir o índice dos outros
+escopos e de derrubar o lançamento. A `/kn-12-prepara-contexto` ganhou a mesma
+regra e a mesma linha, para os dois modos gerarem o mesmo índice.
 
 ## [0.20.2] — 2026-10-07
 
