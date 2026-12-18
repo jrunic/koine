@@ -55,6 +55,17 @@ passam. O script de Python fica ao lado do `SKILL.md` e dentro do guia (não é
 comando do Koine). Provado em máquinas de teste no Linux, no macOS e no
 Windows; a execução entre duas pessoas reais ainda não foi feita.
 
+### Corrigido — o índice de um escopo não lista mais a pasta-referências de outro escopo
+
+Quando a pasta-referências de um escopo tinha dentro a pasta-referências de outro,
+o índice da de fora listava também tudo o que era da de dentro, e o contexto de
+toda sessão carregava o catálogo dos dois. Agora o índice pula a subpasta que outro
+escopo instalado declara como a dele; como reserva, também pula a que já tem
+`kn-indice-*.md` próprio, e o aviso nomeia a subpasta. Quem tem pastas aninhadas
+passa a ver menos entradas no índice (o que sai é do outro escopo). A
+`/kn-12-prepara-contexto` ganhou a mesma regra, para os dois modos gerarem o mesmo
+índice.
+
 ## [0.20.2] — 2026-10-07
 
 ### Corrigido — `/kn-17-trata-erro` encerrava em casos do catálogo cuja causa está em aberto

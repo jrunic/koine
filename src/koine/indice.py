@@ -30,17 +30,82 @@ def cortar_descricao(desc: str) -> str:
     return desc[:LIMITE_DESCRICAO] + MARCA_DE_CORTE
 
 
-def gerar(pasta_refs: str, dominios: list[str]) -> None:
+def _norm(caminho: str) -> str:
+    """Forma comparável de um caminho: resolvido (links, `..`, barra final) e, no
+    Windows, sem diferença de caixa. Comparar texto cru reprovou a rc1 da 0.12.0."""
+    return os.path.normcase(os.path.realpath(caminho))
+
+
+def pastas_de_outros_escopos(cfg: str, refs_atual: str) -> tuple:
+    """As pastas-referências declaradas pelos OUTROS escopos instalados.
+
+    Declaração que não resolve (arquivo torto, sem `pasta-referencias`, sem
+    prefixo) não esconde nada: não se adivinha. A pasta igual à atual fica de
+    fora do conjunto, senão dois escopos que declaram a mesma pasta se esconderiam
+    a si mesmos."""
+    try:
+        nomes = sorted(os.listdir(os.path.join(cfg, "escopos")))
+    except OSError:
+        return ()
+    atual, achadas = _norm(refs_atual), set()
+    for nome in nomes:
+        if not nome.endswith(".md"):
+            continue
+        try:
+            with open(os.path.join(cfg, "escopos", nome), encoding="utf-8") as f:
+                fm, _, _ = frontmatter.analisar(f.read())
+            tag = schema.Escopo.from_fm(fm).pasta_referencias
+            if not tag:
+                continue
+            pasta = _norm(paths.resolver_tagged(tag))
+        except (OSError, ValueError, UnicodeDecodeError, frontmatter.FrontmatterInvalido):
+            continue
+        if pasta != atual:
+            achadas.add(pasta)
+    return tuple(sorted(achadas))
+
+
+def _tem_indice_proprio(pasta: str) -> bool:
+    try:
+        return any(f.startswith("kn-indice-") and f.endswith(".md") for f in os.listdir(pasta))
+    except OSError:
+        return False
+
+
+def _pular(pasta: str, rel: str, outras: tuple) -> bool:
+    """Sinal principal: a pasta é a pasta-referências declarada por outro escopo.
+    Reserva: ela tem `kn-indice-*.md` próprio — e aí o aviso nomeia a pasta, porque
+    índice de escopo já apagado esconderia a subpasta sem ninguém ver."""
+    if _norm(pasta) in outras:
+        return True
+    if _tem_indice_proprio(pasta):
+        print(f"aviso: {rel}/ ficou fora do índice: tem índice próprio "
+              f"(kn-indice-*.md) e nenhum escopo instalado a declara. Se o escopo "
+              f"dela foi apagado, remova os kn-indice-*.md dela.", file=sys.stderr)
+        return True
+    return False
+
+
+def gerar(pasta_refs: str, dominios: list[str], outras_refs: tuple | None = None) -> None:
     """Materializa kn-indice-<dom>.md para cada domínio declarado.
+
+    `outras_refs`: pastas-referências de outros escopos, para não descer nelas.
+    `None` (o default) as lê da configuração instalada.
 
     Reproduz internal/indice/gerador.go: varre pasta_refs, agrupa refs por
     domínio declarado no frontmatter, ordena por path relativo e escreve o
     header (tipo/dominio/gerado/entradas) + sinopse + entradas catalogadas.
     """
     entradas: dict[str, list[tuple[str, str]]] = {d: [] for d in dominios}
+    if outras_refs is None:
+        outras_refs = pastas_de_outros_escopos(paths.config_dir(), pasta_refs)
     for raiz, subdirs, arqs in os.walk(pasta_refs):
-        # não descer em diretórios ocultos (paridade com fs.SkipDir do Go)
-        subdirs[:] = [s for s in subdirs if not s.startswith(".")]
+        # não descer em diretórios ocultos (paridade com fs.SkipDir do Go) nem na
+        # pasta-referências de OUTRO escopo (#1385)
+        subdirs[:] = [s for s in sorted(subdirs) if not s.startswith(".")
+                      and not _pular(os.path.join(raiz, s),
+                                     os.path.relpath(os.path.join(raiz, s), pasta_refs)
+                                     .replace(os.sep, "/"), outras_refs)]
         for a in sorted(arqs):
             if not a.endswith(".md"):
                 continue
