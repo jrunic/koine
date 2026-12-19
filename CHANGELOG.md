@@ -4,6 +4,19 @@ All notable changes to Koine are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Não lançado]
+
+### Corrigido
+
+- `koine atualizar` falhava com `Invalid cross-device link` quando o diretório
+  temporário do sistema fica em outro disco que a instalação (`/tmp` em tmpfs, no
+  Linux recente), e deixava o vault novo com o programa antigo. O programa novo
+  agora é preparado ao lado do instalado antes de qualquer alteração, e só entra
+  depois do vault: a falha deixa a instalação inteira na versão antiga. Quem está
+  na `0.21.0` ou anterior com esse problema chega a esta correção com
+  `TMPDIR=$HOME/.cache/koine-tmp koine atualizar` ou pelo `install.sh`; o passo
+  a passo está na referência do comando.
+
 ## [0.21.0] — 2026-12-18
 
 ### Adicionado — o agente não usa a memória da ferramenta

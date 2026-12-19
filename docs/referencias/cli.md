@@ -67,6 +67,10 @@ Self-update para a última release. Fases:
 3. **Aplicação** — reaproveita o caminho de instalação: refresca o vault shipped preservando os `dominios` do usuário, regenera os wrappers e reinstala skills nos harnesses detectados.
 4. **Auto-troca do pyz** — in-process no POSIX; no Windows delega a um processo-filho da versão nova (stdio em log em `~/.cache/koine/atualizar.log`), sem trampolim `.bat`/`.ps1`.
 
+**Ordem e discos.** O pyz novo é copiado para um temporário no mesmo diretório do pyz instalado, antes de qualquer outra coisa; depois vem o vault, e o pyz só entra no fim, por troca no mesmo diretório. Falha ao preparar o pyz (disco cheio, permissão) deixa a instalação inteira na versão antiga. Falha na extração do vault deixa o pyz antigo, e rodar `koine atualizar` de novo conserta.
+
+**Versão `0.21.0` ou anterior, com `/tmp` em outro disco.** Nessas versões o `atualizar` falha com `Invalid cross-device link` e pode deixar o vault novo com o programa antigo. A correção só vale a partir da versão que a traz, e o `atualizar` que a entrega ainda roda o código antigo. Para chegar a ela, aponte o diretório temporário para o mesmo disco da instalação: `TMPDIR=$HOME/.cache/koine-tmp koine atualizar` (crie a pasta antes), ou rode o `install.sh`. Se o vault já ficou novo e o programa antigo, repita o comando com `--force`.
+
 Execução 100% Python — nenhum `.bat`/`.ps1`/powershell — para políticas que bloqueiam executáveis e powershell.
 
 Flags:

@@ -746,7 +746,11 @@ def _cmd_atualizar(args: list[str]) -> int:
 
     # Fase 2 (Windows): roda do pyz staged; aplica após o pai liberar o alvo.
     if ns.finalizar:
-        _atualizar.aplicar(ns.staging, alvo_pyz, bindir, ns.versao, force=ns.force)
+        try:
+            _atualizar.aplicar(ns.staging, alvo_pyz, bindir, ns.versao, force=ns.force)
+        except _atualizar.AtualizarErro as e:
+            print(str(e), file=sys.stderr)
+            return 1
         return 0
 
     # Fase 1: resolve + baixa para staging (no-op sai aqui).
@@ -782,7 +786,11 @@ def _cmd_atualizar(args: list[str]) -> int:
         return 0
 
     # POSIX: sem lock, aplica in-process.
-    _atualizar.aplicar(staging, alvo_pyz, bindir, versao, force=ns.force)
+    try:
+        _atualizar.aplicar(staging, alvo_pyz, bindir, versao, force=ns.force)
+    except _atualizar.AtualizarErro as e:
+        print(str(e), file=sys.stderr)
+        return 1
     return 0
 
 

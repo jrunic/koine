@@ -1,5 +1,6 @@
 # tests/test_atualizar.py
 import hashlib
+import os
 import pytest
 from koine import atualizar
 
@@ -242,3 +243,80 @@ def test_upgrade_que_nao_consegue_delegar_avisa_e_nao_fica_sem_wrapper(
     assert (bindir / "koine").exists(), "ficou sem wrapper nenhum"
     err = capsys.readouterr().err
     assert "koine instalar" in err, "o fallback precisa dizer como completar"
+
+
+# --- staging em outro disco (jd-task #1386) -----------------------------------
+
+def _simula_discos_diferentes(monkeypatch):
+    """`os.replace` só atravessa o que está no mesmo diretório, como o EXDEV real
+    entre um tmpfs e o disco da instalação."""
+    import errno
+    real = os.replace
+
+    def replace(a, b, *args, **kw):
+        if os.path.dirname(os.path.abspath(a)) != os.path.dirname(os.path.abspath(b)):
+            raise OSError(errno.EXDEV, "Invalid cross-device link", a)
+        return real(a, b, *args, **kw)
+
+    monkeypatch.setattr(atualizar.os, "replace", replace)
+
+
+def _prepara_aplicacao(tmp_path, monkeypatch, chamadas):
+    staging = tmp_path / "tmpfs" / "staging"
+    (staging / "vault").mkdir(parents=True)
+    (staging / "koine.pyz").write_bytes(b"pyz novo")
+    alvo = tmp_path / "disco" / "dist" / "koine.pyz"
+    alvo.parent.mkdir(parents=True)
+    alvo.write_bytes(b"pyz velho")
+    bindir = tmp_path / "bin"; bindir.mkdir()
+
+    def extrair(*a, **k):
+        chamadas.append("extrair")
+        return ([], [])
+
+    monkeypatch.setattr(atualizar._instalar, "extrair", extrair)
+    monkeypatch.setattr(atualizar.skills, "detectar_harnesses", lambda: [])
+    monkeypatch.setattr(atualizar, "_gerar_wrappers_pelo_novo", lambda *a, **k: None)
+    return staging, alvo, bindir
+
+
+def test_aplicar_com_staging_em_outro_disco_conclui(tmp_path, monkeypatch):
+    chamadas = []
+    staging, alvo, bindir = _prepara_aplicacao(tmp_path, monkeypatch, chamadas)
+    _simula_discos_diferentes(monkeypatch)
+    atualizar.aplicar(str(staging), str(alvo), str(bindir), "9.9.9", force=False)
+    assert alvo.read_bytes() == b"pyz novo"
+    assert chamadas == ["extrair"]
+    assert sorted(p.name for p in alvo.parent.iterdir()) == ["koine.pyz"]  # sem sobra
+
+
+def test_falha_ao_preparar_o_pyz_nao_toca_o_vault_nem_o_pyz(tmp_path, monkeypatch):
+    chamadas = []
+    staging, alvo, bindir = _prepara_aplicacao(tmp_path, monkeypatch, chamadas)
+
+    def sem_espaco(src, dst, *a, **k):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(atualizar.shutil, "copyfile", sem_espaco)
+    with pytest.raises(atualizar.AtualizarErro) as e:
+        atualizar.aplicar(str(staging), str(alvo), str(bindir), "9.9.9", force=False)
+    assert chamadas == []  # o vault não foi tocado
+    assert alvo.read_bytes() == b"pyz velho"
+    assert "intacta" in str(e.value)
+    assert sorted(p.name for p in alvo.parent.iterdir()) == ["koine.pyz"]
+
+
+def test_falha_na_extracao_do_vault_deixa_o_pyz_antigo_e_sem_sobra(tmp_path, monkeypatch):
+    """Pyz antigo + vault falho se repara re-rodando `atualizar`; pyz novo + vault
+    falho responderia 'já recente'. O pyz só entra no fim."""
+    chamadas = []
+    staging, alvo, bindir = _prepara_aplicacao(tmp_path, monkeypatch, chamadas)
+
+    def extrair(*a, **k):
+        raise OSError(13, "negado")
+
+    monkeypatch.setattr(atualizar._instalar, "extrair", extrair)
+    with pytest.raises(OSError):
+        atualizar.aplicar(str(staging), str(alvo), str(bindir), "9.9.9", force=False)
+    assert alvo.read_bytes() == b"pyz velho"
+    assert sorted(p.name for p in alvo.parent.iterdir()) == ["koine.pyz"]

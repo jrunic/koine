@@ -2,6 +2,7 @@
 import hashlib
 import os
 import ssl
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -189,16 +190,52 @@ def _gerar_wrappers_pelo_novo(alvo_pyz: str, bindir: str) -> None:
           "`koine instalar` para completar.", file=sys.stderr)
 
 
+def _copiar_ao_lado(src: str, dst: str) -> str:
+    """Copia o pyz novo para um temporário no MESMO diretório de `dst`.
+
+    O staging mora no diretório temporário do sistema, que pode ser outro disco
+    (tmpfs no Linux recente): `os.replace` não atravessa discos e levanta EXDEV
+    (jd-task #1386). Copiando antes, ao lado do destino, a falha de disco, de
+    espaço ou de permissão acontece ANTES de qualquer coisa ser tocada, e a troca
+    final é no mesmo diretório. O nome começa com ponto: nada que enumere `dist/`
+    o confunde com o pyz.
+    """
+    pasta = os.path.dirname(dst) or "."
+    tmp = None
+    try:
+        os.makedirs(pasta, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(dir=pasta, prefix=".koine-novo-", suffix=".pyz")
+        os.close(fd)
+        shutil.copyfile(src, tmp)
+        shutil.copymode(src, tmp)
+        return tmp
+    except OSError as e:
+        if tmp and os.path.exists(tmp):
+            os.remove(tmp)
+        raise AtualizarErro(
+            f"não consegui preparar o programa novo em {pasta}: {e}. "
+            "Nada foi alterado; instalação atual intacta.") from e
+
+
 def aplicar(staging: str, alvo_pyz: str, bindir: str, versao: str, force: bool) -> None:
-    """Fase de aplicação (não-transacional; recuperável re-rodando). Extrai o
-    vault (shipped atualizado com backup no cache, domínios do usuário
-    preservados salvo force), troca o pyz, regenera wrappers baqueando o
-    interpretador atual e refresca skills."""
-    trocas, _preservados = _instalar.extrair(os.path.join(staging, "vault"), versao,
-                                             force=force)
-    for dest, bak in trocas:
-        print(f"    ~ {os.path.basename(dest)} — sua versão anterior em {bak}")
-    _substituir_pyz(os.path.join(staging, "koine.pyz"), alvo_pyz)
+    """Fase de aplicação (não-transacional; recuperável re-rodando). Prepara o
+    pyz novo ao lado do destino, extrai o vault (shipped atualizado com backup no
+    cache, domínios do usuário preservados salvo force), troca o pyz, regenera
+    wrappers baqueando o interpretador atual e refresca skills.
+
+    A ordem protege a recuperação: o pyz só entra DEPOIS do vault. Se a extração
+    falhar, o pyz continua o antigo e re-rodar `atualizar` conserta; com o pyz
+    novo e o vault pela metade, o `atualizar` responderia "já recente"."""
+    novo = _copiar_ao_lado(os.path.join(staging, "koine.pyz"), alvo_pyz)
+    try:
+        trocas, _preservados = _instalar.extrair(os.path.join(staging, "vault"),
+                                                 versao, force=force)
+        for dest, bak in trocas:
+            print(f"    ~ {os.path.basename(dest)} — sua versão anterior em {bak}")
+        _substituir_pyz(novo, alvo_pyz)
+    finally:
+        if os.path.exists(novo):
+            os.remove(novo)
     _gerar_wrappers_pelo_novo(alvo_pyz, bindir)
     print("Skills:")
     _refresh_skills(versao)
