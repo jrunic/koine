@@ -110,22 +110,22 @@ def test_limites_do_script_sao_os_do_produto(script):
     assert tuple(m.NAO_MEDIDAS) == tuple(peso.NAO_MEDIDAS)
 
 
-def test_inventariar_marca_so_o_que_passou_do_maximo(tmp_path, script):
+def test_inventariar_marca_so_o_que_passou_da_referencia(tmp_path, script):
     h, pasta = cd.cria_casa(tmp_path, contexto=cd.contexto_pesado(70), usuario_kb=5)
     rc, out, _ = kd(script, h, "inventariar", pasta)
     assert rc == 0
     linhas = {l.split()[0] + (" " + l.split()[1] if l.startswith("Contexto") else ""): l for l in out.splitlines()}
-    assert "ACIMA" in linhas["Contexto da"] and "destila como 'contexto'" in linhas["Contexto da"]
-    assert "ACIMA" not in linhas["Usuário"]
+    assert "acima da referência" in linhas["Contexto da"] and "destila como 'contexto'" in linhas["Contexto da"]
+    assert "acima da referência" not in linhas["Usuário"]
 
 
 def test_inventariar_no_limite_exato_nao_alerta_e_um_byte_a_mais_alerta(tmp_path, script):
     h, pasta = cd.cria_casa(tmp_path, contexto=cd.contexto_com_corpo_de(64 * 1024))
     _, out, _ = kd(script, h, "inventariar", pasta)
-    assert "ACIMA" not in out
+    assert "acima da referência" not in out
     h2, pasta2 = cd.cria_casa(tmp_path / "b", contexto=cd.contexto_com_corpo_de(64 * 1024 + 1))
     _, out2, _ = kd(script, h2, "inventariar", pasta2)
-    assert "ACIMA" in out2
+    assert "acima da referência" in out2
 
 
 def test_inventariar_referencias_com_dominio_repetido_bate_com_a_medida_do_produto(tmp_path, script):
@@ -147,7 +147,7 @@ def test_inventariar_koine_e_hermes_nao_alertam_e_dizem_que_e_so_leitura(tmp_pat
     rc, out, _ = kd(script, h, "inventariar", pasta)
     assert rc == 0
     assert "não alerta (vault, somente leitura)" in out
-    assert "ACIMA" not in out
+    assert "acima da referência" not in out
     assert "Escopo" not in out and "Referências" not in out     # bootstrap não leva escopo nem índices
 
 
@@ -155,7 +155,7 @@ def test_inventariar_ambiente_do_usuario_e_declarado_nao_medido(tmp_path, script
     h, pasta = cd.cria_casa(tmp_path)
     (h / ".config/koine/ambiente/ambiente.md").write_text("fato\n" * 8000, encoding="utf-8")
     rc, out, _ = kd(script, h, "inventariar", pasta)
-    assert rc == 0 and "máximo provisório, camada não medida" in out
+    assert rc == 0 and "referência provisória, camada não medida" in out
 
 
 def test_inventariar_sem_contexto_sai_2(tmp_path, script):

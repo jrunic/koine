@@ -17,7 +17,7 @@ from dataclasses import dataclass
 
 from koine import paths, render
 
-# Máximo por camada, em KB. Camadas fora desta tabela (Koine) e o agente que mora no
+# Referência de tamanho por camada, em KB (não é limite: o alerta não bloqueia nada). Camadas fora desta tabela (Koine) e o agente que mora no
 # vault (Hermes) são medidos e NUNCA alertam: moram no vault instalado, somente
 # leitura, e o usuário não os edita. Valores da medição de 18/12/2026 (#1701, três
 # instalações; decisão do titular): Usuário, Agente e Escopo pelo dobro da mediana
@@ -128,18 +128,21 @@ def _kb(n: int) -> str:
 
 
 def linha_de_alerta(camadas: list) -> str:
-    """O bloco que o agente recebe. Vazio quando nenhuma camada passou do máximo."""
+    """O bloco que o agente recebe. Vazio quando nenhuma camada passou da referência."""
     ex = excessos(camadas)
     if not ex:
         return ""
     itens = "\n".join(
-        f"- {c.nome}: {_kb(c.bytes)} KB (máximo {_kb(c.limite)} KB)"
-        + (" — máximo provisório, ainda não medido" if c.nome in NAO_MEDIDAS else "")
+        f"- {c.nome}: {_kb(c.bytes)} KB (referência {_kb(c.limite)} KB)"
+        + (" — referência provisória, ainda não medida" if c.nome in NAO_MEDIDAS else "")
         for c in ex)
     return ("## Peso do contexto\n\n"
-            "Camadas acima do máximo recomendado nesta sessão:\n\n" + itens + "\n\n"
-            "Avise o usuário **uma vez**, no começo, que a destilação do contexto é "
-            "necessária (`/kn-07-destila-contexto`). Se esta sessão é uma rotina "
+            "Camadas acima da referência de tamanho nesta sessão (a referência não é limite "
+            "nem erro):\n\n" + itens + "\n\n"
+            "Avise o usuário **uma vez**, no começo, que vale avaliar a destilação do "
+            "contexto (`/kn-07-destila-contexto`). O critério dela é não perder "
+            "conhecimento, não chegar a um número: não corte conteúdo só para ficar "
+            "abaixo da referência. Se esta sessão é uma rotina "
             "agendada, sem humano, registre o aviso onde a rotina registra o que "
             "encontra. Não interrompa o trabalho por causa disso. Este aviso foi "
             "escrito junto com o contexto desta sessão: o `koine gerar` não o "

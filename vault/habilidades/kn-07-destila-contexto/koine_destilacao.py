@@ -36,7 +36,7 @@ from pathlib import Path
 
 PROGRAMA = "koine-destilacao"
 FORMATO = 1
-# Máximo por camada, em KB: o MESMO dicionário do produto (um teste exige a igualdade). Koine e Hermes medem e não alertam.
+# Referência por camada, em KB: o MESMO dicionário do produto (um teste exige a igualdade). Koine e Hermes medem e não alertam.
 LIMITES_KB = {"Usuário": 8, "Ambiente do usuário": 8, "Agente": 8, "Escopo": 4, "Referências": 40,
               "Contexto da sessão": 64}
 NAO_MEDIDAS = ("Ambiente do usuário",)
@@ -242,17 +242,17 @@ def cmd_inventariar(pasta, json_saida):
         erro(str(e))
         return ENTRADA_INVALIDA
     total = sum(c["bytes"] for c in cs)
-    print(f"{'camada':<22}{'KB':>8}{'máximo':>9}  situação")
+    print(f"{'camada':<22}{'KB':>8}{'referência':>11}  situação")
     for c in cs:
         lim = "—" if c["limite_kb"] is None else f"{c['limite_kb']}"
         if c["limite_kb"] is None:
             sit = "não alerta (vault, somente leitura)" if not c["editavel"] else "não alerta"
         elif c["acima"]:
-            sit = "ACIMA do máximo" + (" (máximo provisório, camada não medida)" if c["nao_medida"] else "")
+            sit = "acima da referência" + (" (referência provisória, camada não medida)" if c["nao_medida"] else "")
         else:
-            sit = "dentro do máximo"
+            sit = "dentro da referência"
         destil = f"; destila como '{c['tipo']}'" if c["acima"] and c["tipo"] else ""
-        print(f"{c['camada']:<22}{c['kb']:>8}{lim:>9}  {sit}{destil}")
+        print(f"{c['camada']:<22}{c['kb']:>8}{lim:>11}  {sit}{destil}")
     print(f"total: {round(total / 1024, 1)} KB; o que mais pesa: "
           f"{max(cs, key=lambda c: c['bytes'])['camada']}")
     print("Índice e glossário não se destilam: se corrigem na origem (entrada órfã, duplicada ou de outro escopo).")

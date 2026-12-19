@@ -4,6 +4,28 @@ All notable changes to Koine are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.21.1] — 2026-12-18
+
+### Alterado
+
+- Os tamanhos por camada do contexto passam a ser **referências**, não máximos:
+  o aviso «Peso do contexto», o `koine validar`, o `inventariar` e as skills
+  `kn-06` e `kn-07` dizem «referência» e «acima da referência». O aviso informa e
+  não bloqueia nada, e diz ao agente que o critério de uma destilação é não perder
+  conhecimento, não chegar a um número. Decisão em
+  `docs/decisoes/20261218-limites-de-contexto-sao-referencias.md`.
+
+### Corrigido
+
+- `koine atualizar` falhava com `Invalid cross-device link` quando o diretório
+  temporário do sistema fica em outro disco que a instalação (`/tmp` em tmpfs, no
+  Linux recente), e deixava o vault novo com o programa antigo. O programa novo
+  agora é preparado ao lado do instalado antes de qualquer alteração, e só entra
+  depois do vault: a falha deixa a instalação inteira na versão antiga. Quem está
+  na `0.21.0` ou anterior com esse problema chega a esta correção com
+  `TMPDIR=$HOME/.cache/koine-tmp koine atualizar` ou pelo `install.sh`; o passo
+  a passo está na referência do comando.
+
 ## [0.21.0] — 2026-12-18
 
 ### Adicionado — o agente não usa a memória da ferramenta
