@@ -6,6 +6,15 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Não lançado]
 
+### Alterado
+
+- Os tamanhos por camada do contexto passam a ser **referências**, não máximos:
+  o aviso «Peso do contexto», o `koine validar`, o `inventariar` e as skills
+  `kn-06` e `kn-07` dizem «referência» e «acima da referência». O aviso informa e
+  não bloqueia nada, e diz ao agente que o critério de uma destilação é não perder
+  conhecimento, não chegar a um número. Decisão em
+  `docs/decisoes/20261218-limites-de-contexto-sao-referencias.md`.
+
 ### Corrigido
 
 - `koine atualizar` falhava com `Invalid cross-device link` quando o diretório

@@ -126,7 +126,7 @@ Com `--corrigir`, os arquivos **reparáveis** são normalizados no disco: o valo
 
 Os arquivos de configuração que o launch carrega (`CONTEXTO.md` da pasta, escopo, domínio) já são normalizados sozinhos ao abrir a sessão. A pasta-referências fica de fora do automático de propósito: reescrever a sua base de conhecimento é coisa que o Koine só faz quando você pede.
 
-Para cada pasta dada, o relatório traz também a seção `Peso do contexto:`, com o tamanho em KB de cada camada da sessão que a pasta abriria (usuário, ambiente, agente, escopo, referências, contexto da pasta) e a marca `ACIMA` nas que passaram do máximo recomendado. É a mesma medida que o launch usa para avisar o agente, e é **informativa**: não conta como achado e não muda o código de saída. Os índices são medidos como estão no disco, sem regenerar; o launch os regenera antes de medir. O arquivo do Koine e o agente Hermes moram no vault instalado, aparecem na lista e nunca alertam.
+Para cada pasta dada, o relatório traz também a seção `Peso do contexto:`, com o tamanho em KB de cada camada da sessão que a pasta abriria (usuário, ambiente, agente, escopo, referências, contexto da pasta) e a marca `acima da referência` nas que passaram da referência de tamanho (que não é limite). É a mesma medida que o launch usa para avisar o agente, e é **informativa**: não conta como achado e não muda o código de saída. Os índices são medidos como estão no disco, sem regenerar; o launch os regenera antes de medir. O arquivo do Koine e o agente Hermes moram no vault instalado, aparecem na lista e nunca alertam.
 
 ### `koine trocar preparar <arquivo> <pasta-de-auditoria> --tipo <tipo>` e `koine trocar aplicar <pasta-de-auditoria>`
 

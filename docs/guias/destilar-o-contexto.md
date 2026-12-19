@@ -18,13 +18,13 @@ A conversa é conduzida pela skill `/kn-07-destila-contexto`. Ela traz um script
 
 ## 1. Quando destilar
 
-- O agente avisa no começo da sessão: **«Peso do contexto»**, com a camada, o tamanho e o máximo.
-- O `koine validar <pasta>` mostra uma camada **ACIMA** do máximo.
+- O agente avisa no começo da sessão: **«Peso do contexto»**, com a camada, o tamanho e a referência.
+- O `koine validar <pasta>` mostra uma camada **acima** da referência.
 - Você abre o arquivo e ele virou uma lista de datas e rascunhos.
 
 O aviso e o `validar` medem o que o agente recebe, por camada: usuário, ambiente do usuário, agente, escopo, referências e o contexto da pasta. O arquivo do Koine e o agente Hermes são medidos e nunca alertam: moram no vault, somente leitura. **O índice e o glossário não se destilam**: se o índice está grande, a causa é entrada órfã, duplicada ou de pasta de outro escopo, e o conserto é na origem. **Esta skill não roda no modo skills** (o pacote sem Python e sem o comando `koine`): quem o usa não recebe o aviso nem tem a troca por comando. Confira o peso pelo tamanho dos arquivos e, quando tiver o Koine instalado, destile com a skill.
 
-O máximo é um número fixo por camada. O do ambiente do usuário é **provisório**: a camada é nova e ainda não há medição dela.
+A referência é um número fixo por camada, e **não é limite nem alvo**: destilar é não perder conhecimento, e um destilado que continua acima da referência, sem perda, está bom. O do ambiente do usuário é **provisório**: a camada é nova e ainda não há medição dela.
 
 ## 2. O que garante que nada se perde
 
@@ -110,4 +110,4 @@ O original fica em `<arquivo>.bak`, ao lado, e nunca se sobrescreve um `.bak` an
 - **O marcador prova que o auditor leu a pasta de auditoria, não que ele não recebeu o original por outro caminho.** Por isso o auditor roda fora do Koine, e a ordem que você dá a ele é a única informação que sai da sua sessão.
 - **O teste de efeito mede o que as perguntas medem.** Pergunta fraca aprova destilado fraco.
 - **A destilação não escolhe por você o que é durável.** A skill propõe, o auditor confere, e quem decide é o dono do arquivo.
-- **Arquivo que chega a um pacote de transferência** (`/kn-06-transfere-conhecimento`) recebe por acréscimo e não é reescrito: se depois ele passou do máximo, destile com esta skill.
+- **Arquivo que chega a um pacote de transferência** (`/kn-06-transfere-conhecimento`) recebe por acréscimo e não é reescrito: se depois ele passou da referência, destile com esta skill.

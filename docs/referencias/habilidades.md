@@ -225,8 +225,8 @@ lado do `SKILL.md`.
 ## `kn-07-destila-contexto`
 
 **Roda quando um arquivo de contexto cresceu demais**: o aviso «Peso do
-contexto» apareceu na sessão, o `koine validar` mostrou uma camada acima do
-máximo, ou o arquivo virou um log.
+contexto» apareceu na sessão, o `koine validar` mostrou uma camada acima da
+referência, ou o arquivo virou um log.
 
 Conduz a destilação de um arquivo por vez: mede o peso por camada, escreve o
 destilado numa pasta de auditoria **fora** da configuração do Koine, confere
@@ -238,9 +238,9 @@ O índice e o glossário não se destilam, e o arquivo do Koine e o agente Herme
 que moram no vault, também não.
 
 **Quando invocar:**
-- O agente avisou do peso do contexto, ou você viu a camada acima do máximo
-- Depois de receber um pacote de transferência, se o arquivo do dono passou do
-  máximo
+- O agente avisou do peso do contexto, ou você viu a camada acima da referência
+- Depois de receber um pacote de transferência, se o arquivo do dono passou da
+  referência
 
 **Inputs:**
 - O arquivo a destilar (`CONTEXTO.md`, usuário, agente ou ambiente)

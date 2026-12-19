@@ -367,10 +367,10 @@ def relatorio_peso(alvos: list) -> str:
             if c.limite is None:
                 marca = " (não alerta: mora no vault)"
             elif c.excedeu:
-                marca = f"  ← ACIMA do máximo de {c.limite / 1024:.1f} KB"
+                marca = f"  ← acima da referência de {c.limite / 1024:.1f} KB"
             linhas.append(f"  {c.nome}: {c.bytes / 1024:.1f} KB{marca}")
         if any(c.excedeu for c in camadas):
-            linhas.append("  A destilação do contexto é necessária (`/kn-07-destila-contexto`).")
+            linhas.append("  Vale avaliar a destilação do contexto (`/kn-07-destila-contexto`); a referência não é limite.")
         linhas.append("  Os índices são medidos como estão em disco; o launch os regenera antes de medir.")
         blocos.append("\n".join(linhas))
     return ("\n" + "\n\n".join(blocos) + "\n") if blocos else ""

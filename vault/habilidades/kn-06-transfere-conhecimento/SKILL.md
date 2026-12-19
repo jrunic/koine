@@ -43,4 +43,4 @@ Pergunte: "Esta sessão é de **origem** (quem passa os projetos) ou de **destin
 7. **Conferir.** `koine validar <pasta>` em cada projeto, sem achado; `colisoes <recebimento> --projetos <pasta dos projetos> --depois` até "Nenhuma colisão"; abra uma sessão em cada projeto pelo canal que o dono usa e confira que o agente certo respondeu.
 8. **Teste de aceite.** O agente de destino executa uma **rotina real** do primeiro projeto com a dona acompanhando. Só então a transferência está feita; a rotina agendada **continua na origem** até alguém decidir quem a roda.
 
-Depois de receber, se um arquivo do dono passou do máximo de peso do contexto, a `kn-06` não o reescreve (só acrescenta): destile com a `/kn-07-destila-contexto`.
+Depois de receber, se um arquivo do dono passou da referência de peso do contexto, a `kn-06` não o reescreve (só acrescenta): destile com a `/kn-07-destila-contexto`.

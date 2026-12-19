@@ -213,7 +213,7 @@ def cria_casa(base, contexto=None, usuario_kb=0, agente=None, refs_abs=False):
 
 
 def contexto_pesado(kb):
-    """CONTEXTO.md sintético com `kb` KB no corpo (log datado), para passar do máximo da camada."""
+    """CONTEXTO.md sintético com `kb` KB no corpo (log datado), para passar da referência da camada."""
     corpo, n = "", 0
     while len((FICHA_CONTEXTO + corpo).encode("utf-8")) < kb * 1024:
         n += 1
@@ -228,7 +228,7 @@ def contexto_com_corpo_de(nbytes):
 
 
 def contexto_com_log(kb):
-    """O CONTEXTO.md sintético com um log antigo no fim, até o corpo ter `kb` KB (acima do máximo do contexto da pasta quando kb > 64).
+    """O CONTEXTO.md sintético com um log antigo no fim, até o corpo ter `kb` KB (acima da referência do contexto da pasta quando kb > 64).
     O log é cronologia sem valor durável, toda em novembro: um destilado honesto o corta inteiro."""
     texto, n = ORIGINAL_CONTEXTO + "\n## Log antigo\n", 0
     while len(texto.encode("utf-8")) < kb * 1024:

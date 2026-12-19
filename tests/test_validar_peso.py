@@ -50,7 +50,7 @@ def test_relatorio_marca_o_excesso_e_diz_que_mede_o_indice_em_disco(koine_home, 
     cli.main(["validar", koine_home["trab"]])
     out = capsys.readouterr().out
     assert "Peso do contexto" in out
-    assert "Usuário" in out and "ACIMA" in out
+    assert "Usuário" in out and "acima da referência" in out
     assert "índices" in out and "em disco" in out
 
 
@@ -58,7 +58,7 @@ def test_sem_excesso_o_relatorio_diz_que_esta_tudo_dentro(koine_home, monkeypatc
     monkeypatch.setenv("HOME", koine_home["home"])
     cli.main(["validar", koine_home["trab"]])
     out = capsys.readouterr().out
-    assert "Peso do contexto" in out and "ACIMA" not in out
+    assert "Peso do contexto" in out and "acima da referência" not in out
 
 
 def test_o_excesso_de_peso_nao_muda_o_codigo_de_saida(koine_home, monkeypatch):

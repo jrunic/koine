@@ -47,9 +47,9 @@ Um outro agente, de contexto limpo, auditou o destilado de 63 KB contra o origin
 
 Por isso o método tem uma segunda leitura obrigatória antes da troca, um número que o Koine confere por comando (nenhum valor arredondado ou trocado) e um teste de efeito. E por isso o auditor não pode herdar o contexto de quem destilou: se o original já está na cabeça dele, ele confere o destilado contra a memória, e não contra o arquivo. Foi medido que o subagente do Claude Code herda o contexto da sessão em que nasce, inclusive o arquivo que o Koine entregou a ela. O auditor, então, é um cliente lançado do zero, fora do Koine.
 
-## Por que um máximo fixo por camada
+## Por que uma referência fixa por camada
 
-O alerta usa um número por camada, fixo, em KB. Ele não é a medida do que cada pessoa precisa. Foi derivado de medições em três instalações: para o usuário, o agente e o escopo, o dobro da mediana da instalação mais enxuta, em múltiplos de 4 KB; para o contexto da pasta, o tamanho em que o destilado ainda respondeu quase tão bem quanto o completo no teste acima (64 KB); para as referências, o teto de bytes que o catálogo já tinha. Pasta legitimamente grande recebe o alerta mesmo assim, e o alerta não bloqueia: diz a camada, o tamanho e o máximo. O máximo do ambiente do usuário é provisório, porque a camada é nova e ainda não há medida dela.
+O alerta usa um número por camada, fixo, em KB. Ele é uma referência, não um limite: não é a medida do que cada pessoa precisa. Foi derivado de medições em três instalações: para o usuário, o agente e o escopo, o dobro da mediana da instalação mais enxuta, em múltiplos de 4 KB; para o contexto da pasta, o tamanho em que o destilado ainda respondeu quase tão bem quanto o completo no teste acima (64 KB); para as referências, o teto de bytes que o catálogo já tinha. Pasta legitimamente grande recebe o alerta mesmo assim, e o alerta não bloqueia: diz a camada, o tamanho e a referência. A destilação que ele sugere tem um critério só, não perder conhecimento, e uma camada que continua acima da referência sem perda está concluída. A referência do ambiente do usuário é provisória, porque a camada é nova e ainda não há medida dela. A decisão está registrada em `docs/decisoes/20261218-limites-de-contexto-sao-referencias.md`.
 
 ## O que a regra não cobre
 

@@ -18,7 +18,7 @@ ACEITA_SHELL = (shell.PWSH, shell.POWERSHELL)
 # invoca com `--acp`, do cwd do workspace.
 PASEO = _paseo.Rota(extends="copilot")
 
-SEM_ALERTA_DE_PESO = "Nenhuma camada do contexto desta sessão passou do máximo recomendado.\n"
+SEM_ALERTA_DE_PESO = "Nenhuma camada do contexto desta sessão passou da referência de tamanho.\n"
 
 
 def renderizar(cm: ContextoMontado) -> Lancamento:
